@@ -65,3 +65,5 @@ core/test/haptic/haptic_stats_test
 core/test/haptic/haptic_rate_sim
 Output/
 tools/
+/core/test/haptic_test
+/patches
