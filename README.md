@@ -1,6 +1,14 @@
 GIMX
 ====
 
+## GIMX-Reborn 8.1
+
+Cette branche modernise les interfaces wxWidgets avec un thème clair/sombre partagé, corrige la lecture et l’écriture des configurations XML, et poursuit l’extension du retour de force Logitech. La compilation et le lancement ont été vérifiés par l’utilisateur sous Windows et Linux. Le retour de force physique reste à valider effet par effet et sur chaque volant pris en charge.
+
+- Compilation, installation et permissions Linux : [BUILDING.md](BUILDING.md)
+- État des travaux et validations : [ROADMAP.md](ROADMAP.md)
+- Mesure du chemin de retour de force : [doc/FFB_rate_measurement.md](doc/FFB_rate_measurement.md)
+
 [![Build Status](https://travis-ci.com/matlo/GIMX.svg?branch=master)](https://travis-ci.com/matlo/GIMX)
 
 GIMX is a free software that allows to use a computer as a hub for your gaming devices. It works on Windows® and GNU/Linux platforms. It is compatible with Playstation® and Xbox® gaming consoles. The connection between the computer and the gaming console is performed using a USB adapter – [get one on the GIMX shop!](https://blog.gimx.fr/product/gimx-adapter/) – or a Bluetooth® dongle (PS3/PS4 only). The capabilities depend on the platform, the connection method, and the gaming platform.

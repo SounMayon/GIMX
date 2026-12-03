@@ -1,6 +1,6 @@
 # Roadmap: GIMX Reborn, PC and PS4 G29 force feedback
 
-Last updated: 2026-11-22
+Last updated: 2026-12-02
 
 ## Scope and current branches
 
@@ -16,6 +16,14 @@ Use the USB HID PID 1.0 effect set as the coverage target: constant, ramp, custo
 
 ## Progress
 
+### Vérifications utilisateur — 2026-12-02
+
+- Compilation et lancement des quatre interfaces validés par l’utilisateur sous Windows et Linux Mint 22.3.
+- Le chargement puis la sauvegarde XML dans FPSconfig sont validés sous Linux. `gimx-config` doit expliquer en français l’échec d’accès aux entrées et renvoyer vers les permissions `/dev/input` décrites dans `BUILDING.md`.
+- Les captures Windows et Linux montrent encore des divergences de couleurs dans les contrôles de sélection et les menus. Le correctif UI en cours remplace les `wxChoice` par le contrôle personnalisé partagé et applique une feuille de style GTK aux menus Linux.
+- Un essai OverSteer sous Linux Mint 22.3 avec le G29 PC/firmware 8.0 et `--refresh 5` a été journalisé. Le cœur se rafraîchit à environ 202 Hz, les appels SDL enregistrés ont été acceptés sans erreur, mais `synth result requested` et les transitions demandées par le synthétiseur restent vides. Ce journal ne valide donc pas encore la restitution par `haptic_synth`; voir [doc/FFB_rate_measurement.md](doc/FFB_rate_measurement.md).
+- L’exécutable utilisé dans ce journal affiche GIMX 8.0. La version de l’application passe à 8.1 dans les métadonnées; la version firmware reste 8.0 et sera traitée dans la phase firmware.
+
 ### Done
 
 - Added Ubuntu 26.04 GitHub Actions builds for the application and the `EMUG29PS4` AVR firmware.
@@ -26,7 +34,7 @@ Use the USB HID PID 1.0 effect set as the coverage target: constant, ramp, custo
 - Application build also passes with compiler/library version reporting enabled in [run 43324543826](https://github.com/SounMayon/GIMX/actions/runs/43324543826).
 - Baseline `EMUG29PS4` firmware build passed on GitHub Actions in [run 43320703237](https://github.com/SounMayon/GIMX-firmwares/actions/runs/43320703237) using the existing source and vendored LUFA.
 - After that baseline, `EMUG29PS4` was moved to upstream LUFA `LUFA-170418`; the updated firmware and AVR toolchain version report pass in [run 43324588408](https://github.com/SounMayon/GIMX-firmwares/actions/runs/43324588408).
-- Added Linux build instructions that include the maintained patches for the pinned HID and USB submodules.
+- Added Linux build instructions. The libusb poll-descriptor rollback fixes are included in the pinned `gimxhid` and `gimxusb` submodule commits (`e5595bec` and `24da11b4`); the recursive checkout retrieves these commits directly.
 - Registered physical G29 PC (`046d:C24F`) and PS4 (`046d:C260`) IDs with the Logitech FFB output sink so decoded constant, spring and damper effects use its native reports; build passed in [run 43337088198](https://github.com/SounMayon/GIMX/actions/runs/43337088198).
 - Added a native-report path for timed variable and other Logitech force types the generic model cannot represent. It preserves the four source effect slots and forwards these reports to a matching physical G29; Linux build passed in [run 43337925390](https://github.com/SounMayon/GIMX/actions/runs/43337925390), and the grouped-stop follow-up passed in [run 43338022752](https://github.com/SounMayon/GIMX/actions/runs/43338022752).
 - Hardened the PS4 Logitech source path by rejecting truncated output reports before parsing and correcting FIFO removal to shift using `FIFO_SIZE` and clear the actual tail slot; Linux and Windows builds pass in [run 43342959350](https://github.com/SounMayon/GIMX/actions/runs/43342959350) and [run 43342959337](https://github.com/SounMayon/GIMX/actions/runs/43342959337).
@@ -60,7 +68,7 @@ Use the USB HID PID 1.0 effect set as the coverage target: constant, ramp, custo
 The project is a C/C++ Makefile build with shared Git submodules. System dependencies include wxWidgets, SDL2, libxml2, libcurl, BlueZ, ncurses, mhash, libusb, X11/Xi and gettext. The Ubuntu 26.04 workflow resolves package versions from the current Ubuntu repositories.
 
 The successful baseline exposed and fixed these issues under the current compiler and libraries:
-- The pinned `gimxhid` and `gimxusb` submodules freed libusb poll descriptors before rollback accessed them. The fixes are maintained in this repository under `patches/` and applied by CI and the documented Linux build.
+- The pinned `gimxhid` (`e5595bec`) and `gimxusb` (`24da11b4`) submodule commits fix rollback cleanup ordering for libusb poll descriptors. CI and manual builds retrieve these fixes through the recursive submodule checkout; no root-level patch application step exists.
 - The root Makefile did not make `build-loader` depend on `build-shared`, allowing parallel linking before `gimxtime` existed.
 - Linux depended on the removed `ncursesw5-config` executable. The core Makefile now supports ncursesw5, ncursesw6 and pkg-config.
 - Current compiler diagnostics exposed missing standard-library declarations and mismatched/no-prototype Bluetooth APIs; the affected includes, declarations and call sites are corrected.
@@ -108,6 +116,26 @@ The AVR workflow recorded avr-gcc 14.3.0, avr-libc 2.2.1, binutils-avr 2.43.50 a
 6. Build a Windows test matrix that enumerates each PC target effect, creates/configures it, starts/stops it and checks the resulting force. Retain the PS4 firmware/application paths as regression checks.
 7. Validate PC and PS4 descriptors/reports with USB captures, then verify PC target effects and supported PS4 game effects on the physical wheel.
 8. Update this roadmap after every implementation step and CI result.
+
+## Audit du 29 novembre 2026
+
+### Réalisé et vérifié
+
+- Le Makefile launcher sélectionne wxWidgets 3.3.4 local sous Windows lorsqu’il est disponible, ou le `wx-config` système; la version détectée fournit la version d’en-tête des ressources et de la bibliothèque `adv`.
+- Le launcher demande le thème sombre natif à wxWidgets 3.3+ avant de créer ses fenêtres. Le repli DWM Windows est conservé pour wxWidgets 3.2.
+- Le build complet Windows/MSYS2 UCRT64 et les builds ciblés du launcher avec wxWidgets 3.2 et 3.3.4 passent localement. Les tests logiciels FFB présents passent également.
+- Le sink Logitech libère désormais son état et son handle HID si l’enregistrement du callback Windows échoue; la recompilation Windows passe. Le cas de panne n’a pas été injecté.
+
+### À valider ou poursuivre
+
+- Build Linux du tree courant et validation du launcher wxGTK; la compilation Linux n’a pas été exécutée pendant cet audit.
+- Rendu visuel Windows 10/11 et Linux/GTK, dont menus, dialogues, contrôles désactivés, focus, survol, haute résolution et comportement après redimensionnement.
+- Test du chemin RawInput Windows modifié dans `shared/gimxinput`, car la compilation ne valide pas la saisie réelle.
+- Examiner le rollback partiel de `async_register()` sous Windows si une première source d’événement s’enregistre et que la suivante échoue.
+- Validation FFB sur roue G29, adaptateur et PS4; captures de rapports, mesures de cadence SDL et confirmation des hypothèses de formes d’onde.
+- Poursuivre les étapes PC HID PID, effets avancés, sortie Odrive-Wheel et compatibilité d’effets non-G29 déjà listées ci-dessus.
+
+Les correctifs libusb cités dans les anciennes notes sont intégrés aux commits épinglés des sous-modules, et non fournis comme patches de premier niveau. Les patches de la présente intervention sont livrés dans `patches/gimx-reborn-audit-2026-11-29/`; ils ne remplacent ni ne réorganisent les changements déjà présents dans les sous-modules.
 
 ## References
 
