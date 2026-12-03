@@ -65,3 +65,9 @@ core/test/haptic/haptic_stats_test
 core/test/haptic/haptic_rate_sim
 Output/
 tools/
+build.sh
+/patches
+Makefile.before-sdl3-fix
+launcher/Makefile.backup-wx32
+core/haptic/haptic_synth_bench.c
+/core/test/haptic_test
