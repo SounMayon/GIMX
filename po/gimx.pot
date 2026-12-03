@@ -2252,3 +2252,123 @@ msgstr ""
 #: ../core/controller.c:866
 msgid "Press the guide button of the controller for 2 seconds.\n"
 msgstr ""
+
+#: ../ui/labels
+msgid "&Help"
+msgstr ""
+
+#: ../ui/labels
+msgid "100"
+msgstr ""
+
+#: ../ui/labels
+msgid "20"
+msgstr ""
+
+#: ../ui/labels
+msgid "32"
+msgstr ""
+
+#: ../ui/labels
+msgid "A firmware update is available.\nStart firmware update?"
+msgstr ""
+
+#: ../ui/labels
+msgid "Acceleration (ADS) [0.00..2.00]"
+msgstr ""
+
+#: ../ui/labels
+msgid "Acceleration (Hip Fire) [0.00..2.00]"
+msgstr ""
+
+#: ../ui/labels
+msgid "Buffer size (ADS) [1..30]"
+msgstr ""
+
+#: ../ui/labels
+msgid "Buffer size (Hip Fire) [1..30]"
+msgstr ""
+
+#: ../ui/labels
+msgid "Can't export config to clipboard"
+msgstr ""
+
+#: ../ui/labels
+msgid "Dead zone (ADS) [-64..64]"
+msgstr ""
+
+#: ../ui/labels
+msgid "Dead zone (Hip Fire) [-64..64]"
+msgstr ""
+
+#: ../ui/labels
+msgid "Dead zone [0..64]"
+msgstr ""
+
+#: ../ui/labels
+msgid "Failed to parse firmware version."
+msgstr ""
+
+#: ../ui/labels
+msgid "Failed to read firmware type."
+msgstr ""
+
+#: ../ui/labels
+msgid "Failed to read firmware version."
+msgstr ""
+
+#: ../ui/labels
+msgid "Filter (ADS) [0.00..1.00]"
+msgstr ""
+
+#: ../ui/labels
+msgid "Filter (Hip Fire) [0.00..1.00]"
+msgstr ""
+
+#: ../ui/labels
+msgid "G29 PC"
+msgstr ""
+
+#: ../ui/labels
+msgid "Mouse DPI [0..40000]"
+msgstr ""
+
+#: ../ui/labels
+msgid "Network (adapter proxy)"
+msgstr ""
+
+#: ../ui/labels
+msgid "Remote adapter"
+msgstr ""
+
+#: ../ui/labels
+msgid "Remote address"
+msgstr ""
+
+#: ../ui/labels
+msgid "Stub"
+msgstr ""
+
+#: ../ui/labels
+msgid "Trigger delay [0..1000]"
+msgstr ""
+
+#: ../ui/labels
+msgid "UsbDk does not seem to be installed.\nDo you want to install it now?"
+msgstr ""
+
+#: ../ui/labels
+msgid "[-1000..1000]"
+msgstr ""
+
+#: ../ui/labels
+msgid "gimx-launcher is already running!"
+msgstr ""
+
+#: ../ui/theme
+msgid "Mode sombre"
+msgstr ""
+
+#: ../ui/theme
+msgid "Thème"
+msgstr ""

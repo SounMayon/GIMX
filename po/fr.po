@@ -2315,3 +2315,123 @@ msgstr "Appuyez sur le bouton ou la touche assignée à PS.\n"
 #: ../core/controller.c:866
 msgid "Press the guide button of the controller for 2 seconds.\n"
 msgstr "Appuyez sur le bouton guide du contrôleur pendant 2 secondes.\n"
+
+#: ../ui/labels
+msgid "&Help"
+msgstr "&Aide"
+
+#: ../ui/labels
+msgid "100"
+msgstr "100"
+
+#: ../ui/labels
+msgid "20"
+msgstr "20"
+
+#: ../ui/labels
+msgid "32"
+msgstr "32"
+
+#: ../ui/labels
+msgid "A firmware update is available.\nStart firmware update?"
+msgstr "Une mise à jour du micrologiciel est disponible.\nDémarrer la mise à jour ?"
+
+#: ../ui/labels
+msgid "Acceleration (ADS) [0.00..2.00]"
+msgstr "Accélération (visée) [0,00..2,00]"
+
+#: ../ui/labels
+msgid "Acceleration (Hip Fire) [0.00..2.00]"
+msgstr "Accélération (tir sans viser) [0,00..2,00]"
+
+#: ../ui/labels
+msgid "Buffer size (ADS) [1..30]"
+msgstr "Taille du tampon (visée) [1..30]"
+
+#: ../ui/labels
+msgid "Buffer size (Hip Fire) [1..30]"
+msgstr "Taille du tampon (tir sans viser) [1..30]"
+
+#: ../ui/labels
+msgid "Can't export config to clipboard"
+msgstr "Impossible d’exporter la configuration dans le presse-papiers"
+
+#: ../ui/labels
+msgid "Dead zone (ADS) [-64..64]"
+msgstr "Zone morte (visée) [-64..64]"
+
+#: ../ui/labels
+msgid "Dead zone (Hip Fire) [-64..64]"
+msgstr "Zone morte (tir sans viser) [-64..64]"
+
+#: ../ui/labels
+msgid "Dead zone [0..64]"
+msgstr "Zone morte [0..64]"
+
+#: ../ui/labels
+msgid "Failed to parse firmware version."
+msgstr "Impossible de lire la version du micrologiciel."
+
+#: ../ui/labels
+msgid "Failed to read firmware type."
+msgstr "Impossible de lire le type de micrologiciel."
+
+#: ../ui/labels
+msgid "Failed to read firmware version."
+msgstr "Impossible de lire la version du micrologiciel."
+
+#: ../ui/labels
+msgid "Filter (ADS) [0.00..1.00]"
+msgstr "Filtre (visée) [0,00..1,00]"
+
+#: ../ui/labels
+msgid "Filter (Hip Fire) [0.00..1.00]"
+msgstr "Filtre (tir sans viser) [0,00..1,00]"
+
+#: ../ui/labels
+msgid "G29 PC"
+msgstr "G29 PC"
+
+#: ../ui/labels
+msgid "Mouse DPI [0..40000]"
+msgstr "Résolution de la souris (DPI) [0..40000]"
+
+#: ../ui/labels
+msgid "Network (adapter proxy)"
+msgstr "Réseau (adaptateur en proxy)"
+
+#: ../ui/labels
+msgid "Remote adapter"
+msgstr "Adaptateur distant"
+
+#: ../ui/labels
+msgid "Remote address"
+msgstr "Adresse distante"
+
+#: ../ui/labels
+msgid "Stub"
+msgstr "Manette factice"
+
+#: ../ui/labels
+msgid "Trigger delay [0..1000]"
+msgstr "Délai du déclencheur [0..1000]"
+
+#: ../ui/labels
+msgid "UsbDk does not seem to be installed.\nDo you want to install it now?"
+msgstr "UsbDk ne semble pas installé.\nVoulez-vous l’installer maintenant ?"
+
+#: ../ui/labels
+msgid "[-1000..1000]"
+msgstr "[-1000..1000]"
+
+#: ../ui/labels
+msgid "gimx-launcher is already running!"
+msgstr "GIMX Launcher est déjà en cours d’exécution !"
+
+#: ../ui/theme
+msgid "Mode sombre"
+msgstr "Mode sombre"
+
+#: ../ui/theme
+msgid "Thème"
+msgstr "Thème"
