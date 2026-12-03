@@ -405,7 +405,7 @@ void EventCatcher::StartTimer()
     }
 }
 
-void EventCatcher::run(string device_type, string event_type)
+bool EventCatcher::run(string device_type, string event_type)
 {
     axis_first_nb = 0;
     memset(axis_first, 0x00, sizeof(axis_first));
@@ -415,7 +415,10 @@ void EventCatcher::run(string device_type, string event_type)
 
     vector<pair<Device, Event> >().swap(m_Events);
 
-    init();
+    if (init() < 0)
+    {
+      return false;
+    }
 
     ginput_grab();
 
@@ -446,6 +449,7 @@ void EventCatcher::run(string device_type, string event_type)
     }
 
     clean();
+    return timer != NULL;
 }
 
 void EventCatcher::AddEvent(Device device, Event event)

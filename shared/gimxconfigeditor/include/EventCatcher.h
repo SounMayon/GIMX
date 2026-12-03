@@ -24,7 +24,7 @@ class EventCatcher
         void SetWindowEvents(bool value) { wevents = value; }
         void StartTimer();
         int init();
-        void run(string device_type, string event_type);
+        bool run(string device_type, string event_type);
         void clean();
         bool check_device(string device_type, string device_name, string device_id);
         void AddEvent(Device device, Event event);

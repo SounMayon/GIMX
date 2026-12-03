@@ -945,7 +945,7 @@ int XmlReader::Init()
     {
       if(m_evtcatch->init() < 0)
       {
-        m_error = "can't read inputs!";
+        m_error = "Impossible d'initialiser la lecture des périphériques d’entrée. Vérifiez qu’un périphérique est connecté et que les permissions d’accès sont suffisantes. Sous Linux, consultez la section « Permissions des périphériques d’entrée » de BUILDING.md.";
         return -1;
       }
     }

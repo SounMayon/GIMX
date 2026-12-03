@@ -170,8 +170,8 @@ void XmlWritter::CreateJoystickCorrectionsNodes(xmlNodePtr parent_node)
 void XmlWritter::CreateInversionNode(xmlNodePtr parent_node, ForceFeedback* ffb)
 {
     xmlNodePtr d_node = xmlNewChild(parent_node, NULL, BAD_CAST X_NODE_INVERSION, NULL);
-    const char * value = ffb->getInversion().empty() ? "no" : ffb->getInversion().c_str();
-    xmlNewProp(d_node, BAD_CAST X_ATTR_ENABLE, BAD_CAST value);
+    const string value = ffb->getInversion().empty() ? "no" : ffb->getInversion();
+    xmlNewProp(d_node, BAD_CAST X_ATTR_ENABLE, BAD_CAST value.c_str());
 }
 
 void XmlWritter::CreateGainNode(xmlNodePtr parent_node, ForceFeedback* ffb)
