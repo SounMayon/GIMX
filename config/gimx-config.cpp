@@ -5,6 +5,7 @@
 
 #include "wx_pch.h"
 #include "gimx-config.h"
+#include <gimxtheme/gimx_theme.h>
 #include <wx/msgdlg.h>
 #include <stdio.h>
 #include <sys/types.h>
@@ -216,6 +217,7 @@ const long configFrame::ID_MENUITEM360 = wxNewId();
 const long configFrame::ID_MENUITEMXBOX = wxNewId();
 const long configFrame::ID_MENUITEMJS = wxNewId();
 const long configFrame::ID_MENUITEMT300RSPS4 = wxNewId();
+const long configFrame::ID_MENUITEMT300RSPC = wxNewId();
 const long configFrame::ID_MENUITEMG27PS3 = wxNewId();
 const long configFrame::ID_MENUITEMG29PS4 = wxNewId();
 const long configFrame::ID_MENUITEMG29PC = wxNewId();
@@ -235,6 +237,7 @@ const long configFrame::ID_MENUITEM29 = wxNewId();
 const long configFrame::ID_MENUITEM25 = wxNewId();
 const long configFrame::ID_MENUITEM27 = wxNewId();
 const long configFrame::idMenuAbout = wxNewId();
+const long ID_THEME_TOGGLE = wxNewId();
 const long configFrame::ID_STATUSBAR1 = wxNewId();
 //*)
 
@@ -340,6 +343,7 @@ public:
         m_vsizer->Add(m_hsizer, 0, wxALIGN_CENTER | wxTOP | wxBOTTOM, 5);
 
         SetSizer(m_vsizer);
+        GimxTheme::Apply(this, GimxTheme::GetMode());
         Layout();
         Fit();
         Centre();
@@ -611,7 +615,7 @@ static bool ToDouble(const wxString & from, double * to, const wxString & decima
  */
 configFrame::configFrame(wxString file,wxWindow* parent, wxWindowID id __attribute__((unused)))
 {
-    locale = new wxLocale(wxLANGUAGE_DEFAULT);
+    locale = new wxLocale(wxLANGUAGE_FRENCH);
 #ifdef WIN32
     locale->AddCatalogLookupPathPrefix(wxT("share/locale"));
 #endif
@@ -770,7 +774,7 @@ configFrame::configFrame(wxString file,wxWindow* parent, wxWindowID id __attribu
     FlexGridSizer35 = new wxFlexGridSizer(2, 1, 0, 0);
     StaticText12 = new wxStaticText(PanelMouseOptions, ID_STATICTEXT10, _("Mode"), wxDefaultPosition, wxDefaultSize, 0, _T("ID_STATICTEXT10"));
     FlexGridSizer35->Add(StaticText12, 1, wxALL|wxALIGN_CENTER_HORIZONTAL|wxALIGN_CENTER_VERTICAL, 5);
-    MouseOptionsInitMode = new wxChoice(PanelMouseOptions, ID_CHOICE3, wxDefaultPosition, wxSize(100,-1), 0, 0, 0, wxDefaultValidator, _T("ID_CHOICE3"));
+    MouseOptionsInitMode = new GimxThemedChoice(PanelMouseOptions, ID_CHOICE3, wxDefaultPosition, wxSize(100,-1), 0, 0, 0, wxDefaultValidator, _T("ID_CHOICE3"));
     MouseOptionsInitMode->SetSelection( MouseOptionsInitMode->Append(_("Aiming")) );
     MouseOptionsInitMode->Append(_("Driving"));
     FlexGridSizer35->Add(MouseOptionsInitMode, 1, wxALL|wxALIGN_CENTER_HORIZONTAL|wxALIGN_CENTER_VERTICAL, 5);
@@ -822,7 +826,7 @@ configFrame::configFrame(wxString file,wxWindow* parent, wxWindowID id __attribu
     FlexGridSizer45 = new wxFlexGridSizer(2, 1, 0, 0);
     StaticText8 = new wxStaticText(PanelIntensity, ID_STATICTEXT55, _("Axis"), wxDefaultPosition, wxDefaultSize, 0, _T("ID_STATICTEXT55"));
     FlexGridSizer45->Add(StaticText8, 1, wxALL|wxALIGN_CENTER_HORIZONTAL|wxALIGN_CENTER_VERTICAL, 5);
-    IntensityAxis = new wxChoice(PanelIntensity, ID_CHOICE6, wxDefaultPosition, wxDefaultSize, 0, 0, 0, wxDefaultValidator, _T("ID_CHOICE6"));
+    IntensityAxis = new GimxThemedChoice(PanelIntensity, ID_CHOICE6, wxDefaultPosition, wxDefaultSize, 0, 0, 0, wxDefaultValidator, _T("ID_CHOICE6"));
     FlexGridSizer45->Add(IntensityAxis, 1, wxALL|wxALIGN_CENTER_HORIZONTAL|wxALIGN_CENTER_VERTICAL, 5);
     FlexGridSizer20->Add(FlexGridSizer45, 1, wxALL|wxALIGN_CENTER_HORIZONTAL|wxALIGN_CENTER_VERTICAL, 5);
     StaticLine4 = new wxStaticLine(PanelIntensity, ID_STATICLINE4, wxDefaultPosition, wxSize(-1,50), wxLI_VERTICAL, _T("ID_STATICLINE4"));
@@ -861,14 +865,14 @@ configFrame::configFrame(wxString file,wxWindow* parent, wxWindowID id __attribu
     FlexGridSizer25->Add(StaticText2, 1, wxALL|wxALIGN_CENTER_HORIZONTAL|wxALIGN_CENTER_VERTICAL, 5);
     StaticText7 = new wxStaticText(PanelIntensity, ID_STATICTEXT54, _("Steps"), wxDefaultPosition, wxDefaultSize, 0, _T("ID_STATICTEXT54"));
     FlexGridSizer25->Add(StaticText7, 1, wxALL|wxALIGN_CENTER_HORIZONTAL|wxALIGN_CENTER_VERTICAL, 5);
-    IntensityDirection = new wxChoice(PanelIntensity, ID_CHOICE9, wxDefaultPosition, wxDefaultSize, 0, 0, 0, wxDefaultValidator, _T("ID_CHOICE9"));
+    IntensityDirection = new GimxThemedChoice(PanelIntensity, ID_CHOICE9, wxDefaultPosition, wxDefaultSize, 0, 0, 0, wxDefaultValidator, _T("ID_CHOICE9"));
     IntensityDirection->Append(_("Increase"));
     IntensityDirection->SetSelection( IntensityDirection->Append(_("Decrease")) );
     FlexGridSizer25->Add(IntensityDirection, 1, wxALL|wxALIGN_CENTER_HORIZONTAL|wxALIGN_CENTER_VERTICAL, 5);
     IntensityDeadZone = new wxTextCtrl(PanelIntensity, ID_TEXTCTRL12, _("32"), wxDefaultPosition, wxSize(50,-1), 0, wxDefaultValidator, _T("ID_TEXTCTRL12"));
     IntensityDeadZone->SetToolTip(_("Dead zone [0..64]"));
     FlexGridSizer25->Add(IntensityDeadZone, 1, wxALL|wxALIGN_CENTER_HORIZONTAL|wxALIGN_CENTER_VERTICAL, 5);
-    IntensityShape = new wxChoice(PanelIntensity, ID_CHOICE2, wxDefaultPosition, wxDefaultSize, 0, 0, 0, wxDefaultValidator, _T("ID_CHOICE2"));
+    IntensityShape = new GimxThemedChoice(PanelIntensity, ID_CHOICE2, wxDefaultPosition, wxDefaultSize, 0, 0, 0, wxDefaultValidator, _T("ID_CHOICE2"));
     FlexGridSizer25->Add(IntensityShape, 1, wxALL|wxALIGN_CENTER_HORIZONTAL|wxALIGN_CENTER_VERTICAL, 5);
     IntensitySteps = new wxTextCtrl(PanelIntensity, ID_TEXTCTRL13, _("3"), wxDefaultPosition, wxSize(50,-1), 0, wxDefaultValidator, _T("ID_TEXTCTRL13"));
     FlexGridSizer25->Add(IntensitySteps, 1, wxALL|wxALIGN_CENTER_HORIZONTAL|wxALIGN_CENTER_VERTICAL, 5);
@@ -1058,7 +1062,7 @@ configFrame::configFrame(wxString file,wxWindow* parent, wxWindowID id __attribu
     FlexGridSizer1->Add(StaticBoxSizer3, 1, wxALL|wxEXPAND, 5);
     StaticBoxSizer4 = new wxStaticBoxSizer(wxHORIZONTAL, PanelButton, _("Event"));
     FlexGridSizer2 = new wxFlexGridSizer(1, 2, 0, 0);
-    ButtonTabEventType = new wxChoice(PanelButton, ID_CHOICE4, wxDefaultPosition, wxDefaultSize, 0, 0, 0, wxDefaultValidator, _T("ID_CHOICE4"));
+    ButtonTabEventType = new GimxThemedChoice(PanelButton, ID_CHOICE4, wxDefaultPosition, wxDefaultSize, 0, 0, 0, wxDefaultValidator, _T("ID_CHOICE4"));
     ButtonTabEventType->SetSelection( ButtonTabEventType->Append(_("button")) );
     ButtonTabEventType->Append(_("axis up"));
     ButtonTabEventType->Append(_("axis down"));
@@ -1078,7 +1082,7 @@ configFrame::configFrame(wxString file,wxWindow* parent, wxWindowID id __attribu
     FlexGridSizer46 = new wxFlexGridSizer(2, 1, 0, 0);
     StaticTextButtonPanelButton = new wxStaticText(PanelButton, ID_STATICTEXT7, _("Button"), wxDefaultPosition, wxDefaultSize, 0, _T("ID_STATICTEXT7"));
     FlexGridSizer46->Add(StaticTextButtonPanelButton, 1, wxALL|wxALIGN_CENTER_HORIZONTAL|wxALIGN_CENTER_VERTICAL, 5);
-    ButtonTabButtonId = new wxChoice(PanelButton, ID_CHOICE5, wxDefaultPosition, wxDefaultSize, 0, 0, 0, wxDefaultValidator, _T("ID_CHOICE5"));
+    ButtonTabButtonId = new GimxThemedChoice(PanelButton, ID_CHOICE5, wxDefaultPosition, wxDefaultSize, 0, 0, 0, wxDefaultValidator, _T("ID_CHOICE5"));
     FlexGridSizer46->Add(ButtonTabButtonId, 1, wxALL|wxALIGN_CENTER_HORIZONTAL|wxALIGN_CENTER_VERTICAL, 5);
     FlexGridSizer1->Add(FlexGridSizer46, 1, wxALL|wxALIGN_CENTER_HORIZONTAL|wxALIGN_CENTER_VERTICAL, 5);
     StaticLine9 = new wxStaticLine(PanelButton, ID_STATICLINE9, wxDefaultPosition, wxSize(-1,50), wxLI_VERTICAL, _T("ID_STATICLINE9"));
@@ -1144,7 +1148,7 @@ configFrame::configFrame(wxString file,wxWindow* parent, wxWindowID id __attribu
     FlexGridSizer3->Add(StaticBoxSizer7, 1, wxALL|wxEXPAND, 5);
     StaticBoxSizer8 = new wxStaticBoxSizer(wxHORIZONTAL, PanelAxis, _("Event"));
     FlexGridSizer28 = new wxFlexGridSizer(1, 2, 0, 0);
-    AxisTabEventType = new wxChoice(PanelAxis, ID_CHOICE7, wxDefaultPosition, wxDefaultSize, 0, 0, 0, wxDefaultValidator, _T("ID_CHOICE7"));
+    AxisTabEventType = new GimxThemedChoice(PanelAxis, ID_CHOICE7, wxDefaultPosition, wxDefaultSize, 0, 0, 0, wxDefaultValidator, _T("ID_CHOICE7"));
     AxisTabEventType->SetSelection( AxisTabEventType->Append(_("axis")) );
     AxisTabEventType->Append(_("button"));
     FlexGridSizer28->Add(AxisTabEventType, 1, wxALL|wxALIGN_CENTER_HORIZONTAL|wxALIGN_CENTER_VERTICAL, 5);
@@ -1163,7 +1167,7 @@ configFrame::configFrame(wxString file,wxWindow* parent, wxWindowID id __attribu
     FlexGridSizer48 = new wxFlexGridSizer(2, 1, 0, 0);
     StaticTextAxisPanelAxis = new wxStaticText(PanelAxis, ID_STATICTEXT16, _("Axis"), wxDefaultPosition, wxDefaultSize, 0, _T("ID_STATICTEXT16"));
     FlexGridSizer48->Add(StaticTextAxisPanelAxis, 1, wxALL|wxALIGN_CENTER_HORIZONTAL|wxALIGN_CENTER_VERTICAL, 5);
-    AxisTabAxisId = new wxChoice(PanelAxis, ID_CHOICE8, wxDefaultPosition, wxDefaultSize, 0, 0, 0, wxDefaultValidator, _T("ID_CHOICE8"));
+    AxisTabAxisId = new GimxThemedChoice(PanelAxis, ID_CHOICE8, wxDefaultPosition, wxDefaultSize, 0, 0, 0, wxDefaultValidator, _T("ID_CHOICE8"));
     FlexGridSizer48->Add(AxisTabAxisId, 1, wxALL|wxALIGN_CENTER_HORIZONTAL|wxALIGN_CENTER_VERTICAL, 5);
     FlexGridSizer3->Add(FlexGridSizer48, 1, wxALL|wxEXPAND, 5);
     StaticLine7 = new wxStaticLine(PanelAxis, ID_STATICLINE7, wxDefaultPosition, wxSize(-1,50), wxLI_VERTICAL, _T("ID_STATICLINE7"));
@@ -1192,7 +1196,7 @@ configFrame::configFrame(wxString file,wxWindow* parent, wxWindowID id __attribu
     AxisTabAcceleration->Disable();
     AxisTabAcceleration->SetToolTip(_("Acceleration [0.00..]"));
     FlexGridSizer30->Add(AxisTabAcceleration, 1, wxALL|wxALIGN_CENTER_HORIZONTAL|wxALIGN_CENTER_VERTICAL, 5);
-    AxisTabShape = new wxChoice(PanelAxis, ID_CHOICE1, wxDefaultPosition, wxDefaultSize, 0, 0, 0, wxDefaultValidator, _T("ID_CHOICE1"));
+    AxisTabShape = new GimxThemedChoice(PanelAxis, ID_CHOICE1, wxDefaultPosition, wxDefaultSize, 0, 0, 0, wxDefaultValidator, _T("ID_CHOICE1"));
     AxisTabShape->SetSelection( AxisTabShape->Append(wxEmptyString) );
     AxisTabShape->Append(_("Circle"));
     AxisTabShape->Append(_("Rectangle"));
@@ -1323,6 +1327,8 @@ configFrame::configFrame(wxString file,wxWindow* parent, wxWindowID id __attribu
     MenuType->Append(MenuItemJs);
     MenuItemT300rsPs4 = new wxMenuItem(MenuType, ID_MENUITEMT300RSPS4, _("T300RS PS4"), wxEmptyString, wxITEM_RADIO);
     MenuType->Append(MenuItemT300rsPs4);
+	MenuItemT300rsPc = new wxMenuItem(MenuType, ID_MENUITEMT300RSPC, _("T300RS PC"), wxEmptyString, wxITEM_RADIO);
+	MenuType->Append(MenuItemT300rsPc);
     MenuItemG27Ps3 = new wxMenuItem(MenuType, ID_MENUITEMG27PS3, _("G27 PS3 / PC"), wxEmptyString, wxITEM_RADIO);
     MenuType->Append(MenuItemG27Ps3);
     MenuItemG29Ps4 = new wxMenuItem(MenuType, ID_MENUITEMG29PS4, _("G29 PS4"), wxEmptyString, wxITEM_RADIO);
@@ -1364,6 +1370,10 @@ configFrame::configFrame(wxString file,wxWindow* parent, wxWindowID id __attribu
     MenuAutoBindControls = new wxMenuItem(MenuAdvanced, ID_MENUITEM27, _("Auto-bind controls"), wxEmptyString, wxITEM_NORMAL);
     MenuAdvanced->Append(MenuAutoBindControls);
     MenuBar1->Append(MenuAdvanced, _("Advanced"));
+    wxMenu* MenuTheme = new wxMenu();
+    MenuTheme->AppendCheckItem(ID_THEME_TOGGLE, GimxTheme::TranslateUtf8("Mode sombre"));
+    MenuTheme->Check(ID_THEME_TOGGLE, GimxTheme::GetMode() == GimxTheme::Dark);
+    MenuBar1->Append(MenuTheme, GimxTheme::TranslateUtf8("Thème"));
     MenuHelp = new wxMenu();
     MenuItemAbout = new wxMenuItem(MenuHelp, idMenuAbout, _("About\tF1"), _("Show info about this application"), wxITEM_NORMAL);
     MenuHelp->Append(MenuItemAbout);
@@ -1454,7 +1464,8 @@ configFrame::configFrame(wxString file,wxWindow* parent, wxWindowID id __attribu
     Connect(ID_MENUITEMXBOX,wxEVT_COMMAND_MENU_SELECTED,(wxObjectEventFunction)&configFrame::OnMenuTypeItemSelected);
     Connect(ID_MENUITEMJS,wxEVT_COMMAND_MENU_SELECTED,(wxObjectEventFunction)&configFrame::OnMenuTypeItemSelected);
     Connect(ID_MENUITEMT300RSPS4,wxEVT_COMMAND_MENU_SELECTED,(wxObjectEventFunction)&configFrame::OnMenuTypeItemSelected);
-    Connect(ID_MENUITEMG27PS3,wxEVT_COMMAND_MENU_SELECTED,(wxObjectEventFunction)&configFrame::OnMenuTypeItemSelected);
+    Connect(ID_MENUITEMT300RSPC,wxEVT_COMMAND_MENU_SELECTED,(wxObjectEventFunction)&configFrame::OnMenuTypeItemSelected);
+	Connect(ID_MENUITEMG27PS3,wxEVT_COMMAND_MENU_SELECTED,(wxObjectEventFunction)&configFrame::OnMenuTypeItemSelected);
     Connect(ID_MENUITEMG29PS4,wxEVT_COMMAND_MENU_SELECTED,(wxObjectEventFunction)&configFrame::OnMenuTypeItemSelected);
     Connect(ID_MENUITEMG29PC,wxEVT_COMMAND_MENU_SELECTED,(wxObjectEventFunction)&configFrame::OnMenuTypeItemSelected);
     Connect(ID_MENUITEMDFPS2,wxEVT_COMMAND_MENU_SELECTED,(wxObjectEventFunction)&configFrame::OnMenuTypeItemSelected);
@@ -1472,6 +1483,7 @@ configFrame::configFrame(wxString file,wxWindow* parent, wxWindowID id __attribu
     Connect(ID_MENUITEM29,wxEVT_COMMAND_MENU_SELECTED,(wxObjectEventFunction)&configFrame::OnMenuItemWindowEventsSelected);
     Connect(ID_MENUITEM27,wxEVT_COMMAND_MENU_SELECTED,(wxObjectEventFunction)&configFrame::OnMenuAutoBindControls);
     Connect(idMenuAbout,wxEVT_COMMAND_MENU_SELECTED,(wxObjectEventFunction)&configFrame::OnAbout);
+    Connect(ID_THEME_TOGGLE,wxEVT_COMMAND_MENU_SELECTED,(wxObjectEventFunction)&configFrame::OnThemeToggle);
     //*)
     Connect(wxEVT_CLOSE_WINDOW, wxCloseEventHandler(configFrame::OnClose), NULL, this);
 
@@ -1593,6 +1605,11 @@ void configFrame::checkSave()
             OnMenuSaveAs(e);
         }
     }
+}
+
+void configFrame::OnThemeToggle(wxCommandEvent& event)
+{
+  GimxTheme::SetMode(this, event.IsChecked() ? GimxTheme::Dark : GimxTheme::Light);
 }
 
 void configFrame::OnClose(wxCloseEvent& event)
@@ -2010,7 +2027,7 @@ void configFrame::OnButtonTabEventTypeSelect(wxCommandEvent& event __attribute__
  * \param device_id    the device id [OUT]
  * \param event_id     the event id [OUT]
  */
-void configFrame::auto_detect(wxStaticText* device_type, string* dname, wxStaticText* device_name, wxStaticText* device_id, wxString event_type, wxStaticText* event_id)
+bool configFrame::auto_detect(wxStaticText* device_type, string* dname, wxStaticText* device_name, wxStaticText* device_id, wxString event_type, wxStaticText* event_id)
 {
     wxString msg;
     if(event_type == _("button"))
@@ -2022,7 +2039,12 @@ void configFrame::auto_detect(wxStaticText* device_type, string* dname, wxStatic
       msg = _("Move an axis.");
     }
     StatusBar1->SetStatusText(msg);
-    evcatch->run("", reverseTranslate(string(event_type.mb_str(wxConvUTF8))));
+    if (!evcatch->run("", reverseTranslate(string(event_type.mb_str(wxConvUTF8)))))
+    {
+      StatusBar1->SetStatusText(wxEmptyString);
+      wxMessageBox(wxString::FromUTF8("Impossible de lire les périphériques d’entrée. Vérifie les permissions ou active « Événements de fenêtre » dans le menu Avancé."), wxString::FromUTF8("Erreur"), wxICON_ERROR, this);
+      return false;
+    }
     StatusBar1->SetStatusText(wxEmptyString);
 
     pair<Device, Event> ev = selectEvent();
@@ -2050,6 +2072,7 @@ void configFrame::auto_detect(wxStaticText* device_type, string* dname, wxStatic
     }
 
     event_id->SetLabel(wxString(ev.second.GetId().c_str(), wxConvUTF8));
+    return true;
 }
 
 /*
@@ -2067,7 +2090,11 @@ void configFrame::OnButtonAutoDetectClick(wxCommandEvent& event __attribute__((u
     Device* dev;
     Event* ev;
 
-    auto_detect(ProfileTriggerDeviceType, &triggerTabDeviceName, ProfileTriggerDeviceName, ProfileTriggerDeviceId, _("button"), ProfileTriggerButtonId);
+    if (!auto_detect(ProfileTriggerDeviceType, &triggerTabDeviceName, ProfileTriggerDeviceName, ProfileTriggerDeviceId, _("button"), ProfileTriggerButtonId))
+    {
+      ButtonAutoDetect->Enable(true);
+      return;
+    }
 
     if(!old_device_type.empty() && MenuItemLinkControls->IsChecked())
     {
@@ -2106,7 +2133,11 @@ void configFrame::OnButtonTabAutoDetectClick(wxCommandEvent& event __attribute__
 
 	wxString eventType = ButtonTabEventType->GetStringSelection();
 
-    auto_detect(ButtonTabDeviceType, &buttonTabDeviceName, ButtonTabDeviceName, ButtonTabDeviceId, eventType, ButtonTabEventId);
+    if (!auto_detect(ButtonTabDeviceType, &buttonTabDeviceName, ButtonTabDeviceName, ButtonTabDeviceId, eventType, ButtonTabEventId))
+    {
+      ButtonTabAutoDetect->Enable(true);
+      return;
+    }
 
     if(eventType == _("button"))
     {
@@ -2232,15 +2263,15 @@ void configFrame::addJoystickCorrection()
  */
 void configFrame::OnAxisTabAutoDetectClick(wxCommandEvent& event __attribute__((unused)))
 {
-    wxString old_device_type = AxisTabDeviceType->GetLabel();
-    string old_device_name = axisTabDeviceName;
-    wxString old_device_id = AxisTabDeviceId->GetLabel();
-
     AxisTabAutoDetect->Enable(false);
 
     wxString eventType = AxisTabEventType->GetStringSelection();
 
-    auto_detect(AxisTabDeviceType, &axisTabDeviceName, AxisTabDeviceName, AxisTabDeviceId, eventType, AxisTabEventId);
+    if (!auto_detect(AxisTabDeviceType, &axisTabDeviceName, AxisTabDeviceName, AxisTabDeviceId, eventType, AxisTabEventId))
+    {
+      AxisTabAutoDetect->Enable(true);
+      return;
+    }
 
     wxCommandEvent nullEvent;
     OnAxisTabAxisIdSelect(nullEvent);
@@ -2422,6 +2453,9 @@ void configFrame::LoadControllerType()
     case C_TYPE_T300RS_PS4:
       MenuType->Check(ID_MENUITEMT300RSPS4, true);
       break;
+	case C_TYPE_T300RS_PC:
+	  MenuType->Check(ID_MENUITEMT300RSPC, true);
+	  break;
     case C_TYPE_G27_PS3:
       MenuType->Check(ID_MENUITEMG27PS3, true);
       break;
@@ -3335,7 +3369,12 @@ void configFrame::replaceDevice(wxString wx_device_type)
           msg = _("Press a keyboard key.");
         }
         StatusBar1->SetStatusText(msg);
-        evcatch->run(device_type, "button");
+        if (!evcatch->run(device_type, "button"))
+        {
+          wxMessageBox(wxString::FromUTF8("Impossible de lire les périphériques d’entrée. Vérifie les permissions ou active « Événements de fenêtre » dans le menu Avancé."), wxString::FromUTF8("Erreur"), wxICON_ERROR, this);
+          StatusBar1->SetStatusText(wxEmptyString);
+          return;
+        }
         StatusBar1->SetStatusText(wxEmptyString);
 
         pair<Device, Event> ev = selectEvent();
@@ -3487,7 +3526,12 @@ void configFrame::OnMenuReplaceMouseDPI(wxCommandEvent& event __attribute__((unu
             if(MenuItemMultipleMiceAndKeyboards->IsChecked())
             {
                 StatusBar1->SetStatusText(_("Press a mouse button."));
-                evcatch->run(device_type, "button");
+                if (!evcatch->run(device_type, "button"))
+                {
+                    wxMessageBox(wxString::FromUTF8("Impossible de lire les périphériques d’entrée. Vérifie les permissions ou active « Événements de fenêtre » dans le menu Avancé."), wxString::FromUTF8("Erreur"), wxICON_ERROR, this);
+                    StatusBar1->SetStatusText(wxEmptyString);
+                    return;
+                }
                 StatusBar1->SetStatusText(wxEmptyString);
 
                 pair<Device, Event> ev = selectEvent();
@@ -3548,7 +3592,11 @@ void configFrame::OnIntensityAutoDetectClick(wxCommandEvent& event __attribute__
 {
   IntensityAutoDetect->Enable(false);
 
-  auto_detect(IntensityDeviceType, &intensityTabDeviceName, IntensityDeviceName, IntensityDeviceId, _("button"), IntensityButtonId);
+  if (!auto_detect(IntensityDeviceType, &intensityTabDeviceName, IntensityDeviceName, IntensityDeviceId, _("button"), IntensityButtonId))
+  {
+    IntensityAutoDetect->Enable(true);
+    return;
+  }
 
   IntensityAutoDetect->Enable(true);
 
@@ -4130,7 +4178,7 @@ void configFrame::OnIntensityAxisSelect(wxCommandEvent& event __attribute__((unu
 {
   if(IntensityAxis->GetStringSelection() == wxT("lstick") || IntensityAxis->GetStringSelection() == wxT("rstick"))
   {
-    if(IntensityShape->IsEmpty())
+    if(IntensityShape->GetCount() == 0)
     {
       IntensityShape->Clear();
       IntensityShape->SetSelection( IntensityShape->Append(_("Circle")) );
@@ -4154,7 +4202,8 @@ void configFrame::OnMouseOptionsAutoDetectClick(wxCommandEvent& event __attribut
 
   while(MouseOptionsType->GetLabel() != _("mouse"))
   {
-    auto_detect(MouseOptionsType, &mouseTabDeviceName, MouseOptionsName, MouseOptionsId, _("button"), MouseOptionsButton);
+    if (!auto_detect(MouseOptionsType, &mouseTabDeviceName, MouseOptionsName, MouseOptionsId, _("button"), MouseOptionsButton))
+      break;
   }
 
   MouseOptionsAutoDetect->Enable(true);
@@ -4399,6 +4448,10 @@ void configFrame::OnMenuTypeItemSelected(wxCommandEvent& event __attribute__((un
   {
     newType = C_TYPE_T300RS_PS4;
   }
+  else if(MenuItemT300rsPc->IsChecked())
+  {
+	newType = C_TYPE_T300RS_PC;
+  }
   else if(MenuItemG27Ps3->IsChecked())
   {
     newType = C_TYPE_G27_PS3;
@@ -4587,7 +4640,8 @@ void configFrame::OnJoystickCorrectionsAutoDetectClick(wxCommandEvent& event __a
 
   while(JoystickCorrectionsType->GetLabel() != _("joystick"))
   {
-    auto_detect(JoystickCorrectionsType, &joystickTabDeviceName, JoystickCorrectionsName, JoystickCorrectionsId, _("axis"), JoystickCorrectionsAxis);
+    if (!auto_detect(JoystickCorrectionsType, &joystickTabDeviceName, JoystickCorrectionsName, JoystickCorrectionsId, _("axis"), JoystickCorrectionsAxis))
+      break;
   }
 
   JoystickCorrectionsAutoDetect->Enable(true);
@@ -4648,7 +4702,8 @@ void configFrame::OnButtonForceFeedbackAutoDetect(wxCommandEvent& event __attrib
 
     while(FFBTweaksType->GetLabel() != _("joystick"))
     {
-      auto_detect(FFBTweaksType, &ffbTweaksTabDeviceName, FFBTweaksName, FFBTweaksId, _("axis"), FFBTweaksAxis);
+      if (!auto_detect(FFBTweaksType, &ffbTweaksTabDeviceName, FFBTweaksName, FFBTweaksId, _("axis"), FFBTweaksAxis))
+        break;
     }
 
     ForceFeedbackAutoDetect->Enable(true);

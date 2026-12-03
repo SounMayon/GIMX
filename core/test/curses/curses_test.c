@@ -55,20 +55,6 @@ int makerandom(int min, int max)
     return min + rand() / (RAND_MAX / (max - min + 1) + 1);
 }
 
-static void dump(unsigned char * packet, unsigned char length)
-{
-  int i;
-  for (i = 0; i < length; ++i)
-  {
-    if(i && !(i%8))
-    {
-      printf("\n");
-    }
-    printf("0x%02x ", packet[i]);
-  }
-  printf("\n");
-}
-
 int main(int argc __attribute__((unused)), char* argv[] __attribute__((unused)))
 {
   unsigned int i;

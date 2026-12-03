@@ -1068,6 +1068,8 @@ e_gimx_status adapter_detect(void)
         {
           rtype = adapter_send_short_command(i, BYTE_TYPE);
         }
+        if (rtype == 0x80) rtype = C_TYPE_G29_PC;
+        else if (rtype == 0x81) rtype = C_TYPE_T300RS_PC;
 
         if(rtype >= 0 && rtype < C_TYPE_NONE)
         {

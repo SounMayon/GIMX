@@ -10,6 +10,7 @@
 #include <wx/button.h>
 #include <wx/choice.h>
 #include <wx/frame.h>
+#include <wx/image.h>
 #include <wx/menu.h>
 #include <wx/panel.h>
 #include <wx/stattext.h>
@@ -19,6 +20,7 @@
 
 #include <gimxconfigeditor/include/EventCatcher.h>
 #include <gimxconfigeditor/include/ConfigurationFile.h>
+#include <gimxtheme/gimx_themed_choice.h>
 
 #include <wx/textdlg.h>
 
@@ -44,7 +46,28 @@ class fpsconfigFrame: public wxFrame
     class wxBackgroundBitmap : public wxEvtHandler {
         typedef wxEvtHandler Inherited;
     public:
-        wxBackgroundBitmap(const wxBitmap &B) : wxEvtHandler(), Bitmap(B) { }
+        wxBackgroundBitmap(const wxBitmap &B) : wxEvtHandler(), Bitmap(B), LightBitmap(B) { }
+        void SetDark(bool dark)
+        {
+            if (!dark)
+            {
+                Bitmap = LightBitmap;
+                return;
+            }
+            wxImage image = LightBitmap.ConvertToImage();
+            if (!image.IsOk())
+                return;
+            for (int y = 0; y < image.GetHeight(); ++y)
+            {
+                for (int x = 0; x < image.GetWidth(); ++x)
+                {
+                    unsigned char* pixel = image.GetData() + (y * image.GetWidth() + x) * 3;
+                    for (int channel = 0; channel < 3; ++channel)
+                        pixel[channel] = static_cast<unsigned char>(32 + (255 - pixel[channel]) * 0.70);
+                }
+            }
+            Bitmap = wxBitmap(image);
+        }
         bool ProcessEvent(wxEvent &Event)
         {
             if (Event.GetEventType() == wxEVT_ERASE_BACKGROUND) {
@@ -56,6 +79,7 @@ class fpsconfigFrame: public wxFrame
         }
     protected:
         wxBitmap            Bitmap;
+        wxBitmap            LightBitmap;
     };
 
     public:
@@ -79,6 +103,7 @@ class fpsconfigFrame: public wxFrame
         void OnMenuAutoBindControls(wxCommandEvent& event);
         void OnMenuOpenConfigDirectory(wxCommandEvent& event);
         void OnMenuItemWindowEventsSelected(wxCommandEvent& event);
+        void OnThemeToggle(wxCommandEvent& event);
         //*)
         void OnClose(wxCloseEvent& event);
 
@@ -183,8 +208,8 @@ class fpsconfigFrame: public wxFrame
         wxButton* stickup;
         wxButton* triangle;
         wxButton* up;
-        wxChoice* ChoiceDeadZoneShapeADS;
-        wxChoice* ChoiceDeadZoneShapeHipFire;
+        GimxThemedChoice* ChoiceDeadZoneShapeADS;
+        GimxThemedChoice* ChoiceDeadZoneShapeHipFire;
         wxMenuItem* MenuAutoBindControls;
         wxMenuItem* MenuEditLabels;
         wxMenuItem* MenuItemNew;

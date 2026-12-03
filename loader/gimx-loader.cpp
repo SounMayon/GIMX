@@ -5,6 +5,7 @@
 
 #include "wx_pch.h"
 #include "gimx-loader.h"
+#include <gimxtheme/gimx_theme.h>
 #include <wx/msgdlg.h>
 
 //(*InternalHeaders(loaderFrame)
@@ -82,6 +83,7 @@ const long loaderFrame::ID_CHOICE1 = wxNewId();
 const long loaderFrame::ID_BUTTON1 = wxNewId();
 const long loaderFrame::ID_PANEL1 = wxNewId();
 const long loaderFrame::ID_MENUITEM1 = wxNewId();
+const long ID_THEME_TOGGLE = wxNewId();
 //*)
 
 BEGIN_EVENT_TABLE(loaderFrame,wxFrame)
@@ -91,7 +93,7 @@ END_EVENT_TABLE()
 
 loaderFrame::loaderFrame(wxString firmware,wxWindow* parent,wxWindowID id __attribute__((unused)))
 {
-    locale = new wxLocale(wxLANGUAGE_DEFAULT);
+    locale = new wxLocale(wxLANGUAGE_FRENCH);
 #ifdef WIN32
     locale->AddCatalogLookupPathPrefix(wxT("share/locale"));
 #endif
@@ -104,7 +106,7 @@ loaderFrame::loaderFrame(wxString firmware,wxWindow* parent,wxWindowID id __attr
     Panel1 = new wxPanel(this, ID_PANEL1, wxDefaultPosition, wxDefaultSize, wxTAB_TRAVERSAL, _T("ID_PANEL1"));
     FlexGridSizer1 = new wxFlexGridSizer(1, 1, 0, 0);
     FlexGridSizer2 = new wxFlexGridSizer(1, 2, 0, 0);
-    ChoiceFirmware = new wxChoice(Panel1, ID_CHOICE1, wxDefaultPosition, wxDefaultSize, 0, 0, wxCB_SORT, wxDefaultValidator, _T("ID_CHOICE1"));
+    ChoiceFirmware = new GimxThemedChoice(Panel1, ID_CHOICE1, wxDefaultPosition, wxDefaultSize, 0, 0, wxCB_SORT, wxDefaultValidator, _T("ID_CHOICE1"));
     FlexGridSizer2->Add(ChoiceFirmware, 1, wxALL|wxALIGN_CENTER_HORIZONTAL|wxALIGN_CENTER_VERTICAL, 5);
     ButtonLoad = new wxButton(Panel1, ID_BUTTON1, _("Load"), wxDefaultPosition, wxDefaultSize, 0, wxDefaultValidator, _T("ID_BUTTON1"));
     FlexGridSizer2->Add(ButtonLoad, 1, wxALL|wxALIGN_CENTER_HORIZONTAL|wxALIGN_CENTER_VERTICAL, 5);
@@ -117,11 +119,16 @@ loaderFrame::loaderFrame(wxString firmware,wxWindow* parent,wxWindowID id __attr
     MenuItem1 = new wxMenuItem(Menu1, ID_MENUITEM1, _("About"), wxEmptyString, wxITEM_NORMAL);
     Menu1->Append(MenuItem1);
     MenuBar1->Append(Menu1, _("Help"));
+    wxMenu* MenuTheme = new wxMenu();
+    MenuTheme->AppendCheckItem(ID_THEME_TOGGLE, GimxTheme::TranslateUtf8("Mode sombre"));
+    MenuTheme->Check(ID_THEME_TOGGLE, GimxTheme::GetMode() == GimxTheme::Dark);
+    MenuBar1->Append(MenuTheme, GimxTheme::TranslateUtf8("Thème"));
     SetMenuBar(MenuBar1);
     Center();
 
     Connect(ID_BUTTON1,wxEVT_COMMAND_BUTTON_CLICKED,(wxObjectEventFunction)&loaderFrame::OnButtonLoadClick);
     Connect(ID_MENUITEM1,wxEVT_COMMAND_MENU_SELECTED,(wxObjectEventFunction)&loaderFrame::OnAbout);
+    Connect(ID_THEME_TOGGLE,wxEVT_COMMAND_MENU_SELECTED,(wxObjectEventFunction)&loaderFrame::OnThemeToggle);
     //*)
 
     wxString fw = wxT(FIRMWARE_DIR);
@@ -142,7 +149,7 @@ loaderFrame::loaderFrame(wxString firmware,wxWindow* parent,wxWindowID id __attr
       ChoiceFirmware->Append(file);
     }
 
-    if(ChoiceFirmware->IsEmpty())
+    if(ChoiceFirmware->GetCount() == 0)
     {
         wxMessageBox( _("No firmware found in ") + fw, _("Error"), wxICON_ERROR);
         exit(-1);
@@ -168,6 +175,11 @@ loaderFrame::loaderFrame(wxString firmware,wxWindow* parent,wxWindowID id __attr
 loaderFrame::~loaderFrame() {
     //(*Destroy(loaderFrame)
     //*)
+}
+
+void loaderFrame::OnThemeToggle(wxCommandEvent& event)
+{
+    GimxTheme::SetMode(this, event.IsChecked() ? GimxTheme::Dark : GimxTheme::Light);
 }
 
 void loaderFrame::OnQuit(wxCommandEvent& event __attribute__((unused))) {

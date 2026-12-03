@@ -557,6 +557,20 @@ int ff_lg_convert_force(uint8_t caps, uint8_t slot_index, const s_ff_lg_command 
         }
         ret = 1;
         break;
+	case FF_LG_FTYPE_HIGH_RESOLUTION_AUTO_CENTER_SPRING:
+		// approximated by a high-res spring centered on the wheel with a 2 counts wide dead band
+		to->type = E_DATA_TYPE_SPRING;
+		if (playing) {
+			  to->playing = 1;
+			  to->spring.saturation.left = ff_lg_u8_to_u16(force->parameters[2]);
+			  to->spring.saturation.right = ff_lg_u8_to_u16(force->parameters[2]);
+			  to->spring.coefficient.left = ff_lg_get_condition_coef(FF_LG_CAPS_HIGH_RES_COEF, force->parameters[0] & 0x0f, 0);
+			  to->spring.coefficient.right = ff_lg_get_condition_coef(FF_LG_CAPS_HIGH_RES_COEF, force->parameters[1] & 0x0f, 0);
+			  to->spring.center = 0;
+			  to->spring.deadband = ff_lg_u8_to_u16(2);
+		}
+		ret = 1;
+		break;
     case FF_LG_FTYPE_FRICTION:
         // approximated by a damper: coefficients K1/K2 (8 bits), saturation CLIP, inversions S1/S2
         to->type = E_DATA_TYPE_DAMPER;

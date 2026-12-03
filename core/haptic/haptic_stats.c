@@ -198,6 +198,7 @@ void haptic_stats_dump(FILE * out, int with_transitions) {
         dump_ring(out, "attempted transitions", s->attempted, s->attempted_n);
         dump_ring(out, "accepted transitions", s->accepted, s->accepted_n);
     }
+	fflush(out);
 }
 
 void haptic_stats_report_if_due(FILE * out, uint64_t now_ns, uint64_t period_ns) {

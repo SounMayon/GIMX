@@ -283,6 +283,8 @@ static struct haptic_sink_state * haptic_sink_lg_init(int joystick) {
     };
     if(ghid_register(hid, state, &ghid_callbacks) < 0)
     {
+      ghid_close(hid);
+      free(state);
       return NULL;
     }
 #endif

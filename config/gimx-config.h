@@ -25,6 +25,7 @@
 
 #include <gimxconfigeditor/include/EventCatcher.h>
 #include <gimxconfigeditor/include/ConfigurationFile.h>
+#include <gimxtheme/gimx_themed_choice.h>
 
 class configFrame: public wxFrame
 {
@@ -109,12 +110,13 @@ class configFrame: public wxFrame
         void OnAxisTabAxisIdSelect(wxCommandEvent& event);
         void OnMenuItemExport(wxCommandEvent& event);
         void OnMenuItemImport(wxCommandEvent& event);
+        void OnThemeToggle(wxCommandEvent& event);
         //*)
         void OnClose(wxCloseEvent& event);
         void DeleteSelectedRows(wxGrid* grid);
         void DeleteLinkedRows(wxGrid* grid, int row);
         void replaceDevice(wxString wx_device_type);
-        void auto_detect(wxStaticText* device_type, string* name, wxStaticText* device_name, wxStaticText* device_id, wxString event_type, wxStaticText* event_id);
+        bool auto_detect(wxStaticText* device_type, string* name, wxStaticText* device_name, wxStaticText* device_id, wxString event_type, wxStaticText* event_id);
         void updateButtonConfigurations();
         void updateAxisConfigurations();
         void updateIntensityConfigurations(Intensity* oldI, Intensity* newI);
@@ -309,6 +311,7 @@ class configFrame: public wxFrame
         static const long ID_MENUITEMXBOX;
         static const long ID_MENUITEMJS;
         static const long ID_MENUITEMT300RSPS4;
+		static const long ID_MENUITEMT300RSPC;
         static const long ID_MENUITEMG27PS3;
         static const long ID_MENUITEMG29PS4;
         static const long ID_MENUITEMG29PC;
@@ -358,15 +361,15 @@ class configFrame: public wxFrame
         wxButton* MouseOptionsRemove;
         wxCheckBox* CheckBoxSwitchBack;
         wxCheckBox* FFBTweaksInvert;
-        wxChoice* AxisTabAxisId;
-        wxChoice* AxisTabEventType;
-        wxChoice* AxisTabShape;
-        wxChoice* ButtonTabButtonId;
-        wxChoice* ButtonTabEventType;
-        wxChoice* IntensityAxis;
-        wxChoice* IntensityDirection;
-        wxChoice* IntensityShape;
-        wxChoice* MouseOptionsInitMode;
+        GimxThemedChoice* AxisTabAxisId;
+        GimxThemedChoice* AxisTabEventType;
+        GimxThemedChoice* AxisTabShape;
+        GimxThemedChoice* ButtonTabButtonId;
+        GimxThemedChoice* ButtonTabEventType;
+        GimxThemedChoice* IntensityAxis;
+        GimxThemedChoice* IntensityDirection;
+        GimxThemedChoice* IntensityShape;
+        GimxThemedChoice* MouseOptionsInitMode;
         wxComboBox* AxisTabLabel;
         wxComboBox* ButtonTabLabel;
         wxGrid* GridIntensity;
@@ -416,6 +419,7 @@ class configFrame: public wxFrame
         wxMenuItem* MenuItemSaveAs;
         wxMenuItem* MenuItemSetMouseDPI;
         wxMenuItem* MenuItemT300rsPs4;
+		wxMenuItem* MenuItemT300rsPc;
         wxMenuItem* MenuItemWindowEvents;
         wxMenuItem* MenuItemXOne;
         wxMenuItem* MenuItemXbox;

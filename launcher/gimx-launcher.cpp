@@ -5,8 +5,9 @@
 
 #include "wx_pch.h"
 #include "gimx-launcher.h"
+#include <gimxtheme/gimx_theme.h>
 #include <wx/msgdlg.h>
-
+#include <wx/datetime.h>
 //(*InternalHeaders(launcherFrame)
 #include <wx/intl.h>
 #include <wx/string.h>
@@ -39,6 +40,7 @@
 #include <wx/stdpaths.h>
 #include <wx/busyinfo.h>
 #include <wx/numdlg.h>
+#include <wx/defs.h>
 
 #include <gimxhid/include/ghid.h>
 #include <gimxserial/include/gserial.h>
@@ -99,7 +101,7 @@ using namespace std;
 #define BLUETOOTH_LK_DIR "/bluetooth"
 #define BLUETOOTH_LK_FILE "/linkkeys"
 
-#define LOG_FILE "log.txt"
+
 
 #define STATUS_FILE "gimx.status"
 
@@ -109,6 +111,62 @@ using namespace std;
 
 #define TO_STRING(WXSTRING) string(WXSTRING.mb_str(wxConvUTF8))
 #define TO_WXSTRING(STRING) wxString(STRING.c_str(), wxConvUTF8)
+
+// Generate a unique timestamped log filename.
+// The returned filename is relative to gimxLogDir.
+static wxString BuildDebugLogFilename(
+    const wxString& logDir,
+    const wxArrayString& debugFlags)
+{
+    wxString flagsPart;
+
+    for (size_t i = 0; i < debugFlags.GetCount(); ++i)
+    {
+        if (!flagsPart.IsEmpty())
+        {
+            flagsPart += wxT("_");
+        }
+
+        wxString flag = debugFlags[i];
+        flag.Replace(wxT(","), wxT("_"));
+        flag.Replace(wxT(" "), wxT("_"));
+
+        flagsPart += flag;
+    }
+
+    if (flagsPart.IsEmpty())
+    {
+        flagsPart = wxT("NONE");
+    }
+
+    wxDateTime now = wxDateTime::Now();
+
+    wxString timestamp =
+        now.Format(wxT("%Y-%m-%d_%H-%M-%S"));
+
+    wxString baseName = wxString::Format(
+        wxT("gimx_%s_%s_%03d"),
+        flagsPart,
+        timestamp,
+        static_cast<int>(now.GetMillisecond())
+    );
+
+    wxString filename = baseName + wxT(".log");
+
+    // Avoid overwriting an existing log.
+    unsigned int suffix = 1;
+
+    while (wxFileExists(logDir + filename))
+    {
+        filename = wxString::Format(
+            wxT("%s_%u.log"),
+            baseName,
+            suffix++
+        );
+    }
+
+    return filename;
+}
 
 //(*IdInit(launcherFrame)
 const long launcherFrame::ID_STATICTEXT4 = wxNewId();
@@ -140,6 +198,7 @@ const long launcherFrame::ID_MENUITEM6 = wxNewId();
 const long launcherFrame::ID_MENUITEM4 = wxNewId();
 const long launcherFrame::ID_MENUITEM10 = wxNewId();
 const long launcherFrame::ID_MENUITEM5 = wxNewId();
+const long ID_THEME_TOGGLE = wxNewId();
 const long launcherFrame::idMenuAbout = wxNewId();
 const long launcherFrame::ID_STATUSBAR1 = wxNewId();
 //*)
@@ -443,7 +502,7 @@ void launcherFrame::readSerialPorts()
   {
     OutputChoice->SetSelection(OutputChoice->FindString(previous));
   }
-  if(OutputChoice->GetSelection() < 0)
+  if(OutputChoice->GetCount() > 0 && OutputChoice->GetSelection() < 0)
   {
     OutputChoice->SetSelection(0);
   }
@@ -527,7 +586,7 @@ void launcherFrame::readSerialPorts()
   {
     OutputChoice->SetSelection(OutputChoice->FindString(previous));
   }
-  if(OutputChoice->GetSelection() < 0)
+  if(OutputChoice->GetCount() > 0 && OutputChoice->GetSelection() < 0)
   {
     OutputChoice->SetSelection(0);
   }
@@ -573,7 +632,7 @@ void launcherFrame::readHidPorts()
   {
     OutputChoice->SetSelection(OutputChoice->FindString(previous));
   }
-  if(OutputChoice->GetSelection() < 0)
+  if(OutputChoice->GetCount() > 0 && OutputChoice->GetSelection() < 0)
   {
     OutputChoice->SetSelection(0);
   }
@@ -594,7 +653,7 @@ void launcherFrame::readStubs()
   {
     OutputChoice->SetSelection(OutputChoice->FindString(previous));
   }
-  if(OutputChoice->GetSelection() < 0)
+  if(OutputChoice->GetCount() > 0 && OutputChoice->GetSelection() < 0)
   {
     OutputChoice->SetSelection(0);
   }
@@ -637,13 +696,13 @@ void launcherFrame::readConfigs()
   {
     InputChoice->SetSelection(InputChoice->FindString(previous));
   }
-  if(InputChoice->GetSelection() < 0)
+  if(InputChoice->GetCount() > 0 && InputChoice->GetSelection() < 0)
   {
     InputChoice->SetSelection(0);
   }
 }
 
-int launcherFrame::readChoices(const char* file, wxChoice* choices, const char* default_file)
+int launcherFrame::readChoices(const char* file, GimxThemedChoice* choices, const char* default_file)
 {
     string filename;
     string line;
@@ -683,7 +742,7 @@ int launcherFrame::readChoices(const char* file, wxChoice* choices, const char* 
                 ret = 0;
             }
         }
-        if(choices->GetSelection() < 0)
+        if(choices->GetCount() > 0 && choices->GetSelection() < 0)
         {
           choices->SetSelection(0);
         }
@@ -714,7 +773,7 @@ int launcherFrame::saveParam(const char* file, wxString option)
   return ret;
 }
 
-int launcherFrame::saveChoices(const char* file, wxChoice* choices)
+int launcherFrame::saveChoices(const char* file, GimxThemedChoice* choices)
 {
     string filename;
     string line;
@@ -793,7 +852,7 @@ int launcherFrame::saveLinkKeys(wxString dongleBdaddr, wxString ds4Bdaddr, wxStr
   return ret;
 }
 
-void launcherFrame::readParam(const char* file, wxChoice* choice)
+void launcherFrame::readParam(const char* file, GimxThemedChoice* choice)
 {
   string filename;
   string line = "";
@@ -939,7 +998,7 @@ void launcherFrame::autoConfig()
 
 launcherFrame::launcherFrame(wxWindow* parent,wxWindowID id __attribute__((unused)))
 {
-    locale = new wxLocale(wxLANGUAGE_DEFAULT);
+    locale = new wxLocale(wxLANGUAGE_FRENCH);
 #ifdef WIN32
     locale->AddCatalogLookupPathPrefix(wxT("share/locale"));
 #endif
@@ -958,19 +1017,19 @@ launcherFrame::launcherFrame(wxWindow* parent,wxWindowID id __attribute__((unuse
     wxMenuItem* MenuItem2;
 
     Create(parent, wxID_ANY, _("Gimx-launcher"), wxDefaultPosition, wxDefaultSize, wxDEFAULT_FRAME_STYLE, _T("wxID_ANY"));
-    Panel1 = new wxPanel(this, ID_PANEL1, wxDefaultPosition, wxDefaultSize, wxTAB_TRAVERSAL, _T("ID_PANEL1"));
+    Panel1 = new wxPanel(     this,     ID_PANEL1,     wxDefaultPosition,     wxDefaultSize,     wxTAB_TRAVERSAL | wxBORDER_SIMPLE,     _T("ID_PANEL1"));
     FlexGridSizer1 = new wxFlexGridSizer(3, 1, 0, 0);
     IOSizer = new wxFlexGridSizer(4, 1, 0, 0);
     FlexGridSizer2 = new wxFlexGridSizer(1, 2, 0, 0);
     StaticText4 = new wxStaticText(Panel1, ID_STATICTEXT4, _("Output"), wxDefaultPosition, wxDefaultSize, 0, _T("ID_STATICTEXT4"));
     FlexGridSizer2->Add(StaticText4, 1, wxALL|wxALIGN_CENTER_HORIZONTAL|wxALIGN_CENTER_VERTICAL, 5);
-    Output = new wxChoice(Panel1, ID_CHOICE1, wxDefaultPosition, wxDefaultSize, 0, 0, 0, wxDefaultValidator, _T("ID_CHOICE1"));
+    Output = new GimxThemedChoice(Panel1, ID_CHOICE1, wxDefaultPosition, wxDefaultSize, 0, 0, 0, wxDefaultValidator, _T("ID_CHOICE1"));
     FlexGridSizer2->Add(Output, 1, wxALL|wxALIGN_CENTER_HORIZONTAL|wxALIGN_CENTER_VERTICAL, 5);
     IOSizer->Add(FlexGridSizer2, 1, wxALL|wxALIGN_CENTER_HORIZONTAL|wxALIGN_CENTER_VERTICAL, 5);
     OutputSizer = new wxFlexGridSizer(1, 3, 0, 0);
     OutputText = new wxStaticText(Panel1, ID_STATICTEXT3, _("Port"), wxDefaultPosition, wxDefaultSize, 0, _T("ID_STATICTEXT3"));
     OutputSizer->Add(OutputText, 1, wxALL|wxALIGN_CENTER_HORIZONTAL|wxALIGN_CENTER_VERTICAL, 5);
-    OutputChoice = new wxChoice(Panel1, ID_CHOICE3, wxDefaultPosition, wxDefaultSize, 0, 0, 0, wxDefaultValidator, _T("ID_CHOICE3"));
+    OutputChoice = new GimxThemedChoice(Panel1, ID_CHOICE3, wxDefaultPosition, wxDefaultSize, 0, 0, 0, wxDefaultValidator, _T("ID_CHOICE3"));
     OutputSizer->Add(OutputChoice, 1, wxALL|wxALIGN_CENTER_HORIZONTAL|wxALIGN_CENTER_VERTICAL, 5);
     OutputNewButton = new wxButton(Panel1, ID_BUTTON2, _("New"), wxDefaultPosition, wxDefaultSize, 0, wxDefaultValidator, _T("ID_BUTTON2"));
     OutputSizer->Add(OutputNewButton, 1, wxALL|wxALIGN_CENTER_HORIZONTAL|wxALIGN_CENTER_VERTICAL, 5);
@@ -978,7 +1037,7 @@ launcherFrame::launcherFrame(wxWindow* parent,wxWindowID id __attribute__((unuse
     FlexGridSizer5 = new wxFlexGridSizer(1, 2, 0, 0);
     StaticText1 = new wxStaticText(Panel1, ID_STATICTEXT1, _("Input"), wxDefaultPosition, wxDefaultSize, 0, _T("ID_STATICTEXT1"));
     FlexGridSizer5->Add(StaticText1, 1, wxALL|wxALIGN_CENTER_HORIZONTAL|wxALIGN_CENTER_VERTICAL, 5);
-    Input = new wxChoice(Panel1, ID_CHOICE2, wxDefaultPosition, wxDefaultSize, 0, 0, 0, wxDefaultValidator, _T("ID_CHOICE2"));
+    Input = new GimxThemedChoice(Panel1, ID_CHOICE2, wxDefaultPosition, wxDefaultSize, 0, 0, 0, wxDefaultValidator, _T("ID_CHOICE2"));
     Input->SetSelection( Input->Append(_("Physical devices")) );
     Input->Append(_("Window events"));
     Input->Append(_("Network (adapter proxy)"));
@@ -988,7 +1047,7 @@ launcherFrame::launcherFrame(wxWindow* parent,wxWindowID id __attribute__((unuse
     SourceIpSizer = new wxFlexGridSizer(1, 3, 0, 0);
     StaticText2 = new wxStaticText(Panel1, ID_STATICTEXT2, _("IP:port"), wxDefaultPosition, wxDefaultSize, 0, _T("ID_STATICTEXT2"));
     SourceIpSizer->Add(StaticText2, 1, wxALL|wxALIGN_CENTER_HORIZONTAL|wxALIGN_CENTER_VERTICAL, 5);
-    InputChoice = new wxChoice(Panel1, ID_CHOICE5, wxDefaultPosition, wxDefaultSize, 0, 0, wxCB_SORT, wxDefaultValidator, _T("ID_CHOICE5"));
+    InputChoice = new GimxThemedChoice(Panel1, ID_CHOICE5, wxDefaultPosition, wxDefaultSize, 0, 0, wxCB_SORT, wxDefaultValidator, _T("ID_CHOICE5"));
     SourceIpSizer->Add(InputChoice, 1, wxALL|wxALIGN_CENTER_HORIZONTAL|wxALIGN_CENTER_VERTICAL, 5);
     Button1 = new wxButton(Panel1, ID_BUTTON4, _("New"), wxDefaultPosition, wxDefaultSize, 0, wxDefaultValidator, _T("ID_BUTTON4"));
     SourceIpSizer->Add(Button1, 1, wxALL|wxALIGN_CENTER_HORIZONTAL|wxALIGN_CENTER_VERTICAL, 5);
@@ -998,7 +1057,7 @@ launcherFrame::launcherFrame(wxWindow* parent,wxWindowID id __attribute__((unuse
     FlexGridSizer3 = new wxFlexGridSizer(1, 2, 0, 0);
     StaticText3 = new wxStaticText(Panel1, ID_STATICTEXT5, _("Messages"), wxDefaultPosition, wxDefaultSize, 0, _T("ID_STATICTEXT5"));
     FlexGridSizer3->Add(StaticText3, 1, wxALL|wxALIGN_CENTER_HORIZONTAL|wxALIGN_CENTER_VERTICAL, 5);
-    ProcessOutputChoice = new wxChoice(Panel1, ID_CHOICE4, wxDefaultPosition, wxDefaultSize, 0, 0, 0, wxDefaultValidator, _T("ID_CHOICE4"));
+    ProcessOutputChoice = new GimxThemedChoice(Panel1, ID_CHOICE4, wxDefaultPosition, wxDefaultSize, 0, 0, 0, wxDefaultValidator, _T("ID_CHOICE4"));
     ProcessOutputChoice->SetSelection( ProcessOutputChoice->Append(_("none")) );
     ProcessOutputChoice->Append(_("curses"));
     ProcessOutputChoice->Append(_("text"));
@@ -1009,7 +1068,7 @@ launcherFrame::launcherFrame(wxWindow* parent,wxWindowID id __attribute__((unuse
     MouseSizer = new wxFlexGridSizer(1, 2, 0, 0);
     StaticText5 = new wxStaticText(Panel1, ID_STATICTEXT6, _("Mouse capture"), wxDefaultPosition, wxDefaultSize, 0, _T("ID_STATICTEXT6"));
     MouseSizer->Add(StaticText5, 1, wxALL|wxALIGN_CENTER_HORIZONTAL|wxALIGN_CENTER_VERTICAL, 5);
-    MouseGrabChoice = new wxChoice(Panel1, ID_CHOICE6, wxDefaultPosition, wxDefaultSize, 0, 0, 0, wxDefaultValidator, _T("ID_CHOICE6"));
+    MouseGrabChoice = new GimxThemedChoice(Panel1, ID_CHOICE6, wxDefaultPosition, wxDefaultSize, 0, 0, 0, wxDefaultValidator, _T("ID_CHOICE6"));
     MouseGrabChoice->SetSelection( MouseGrabChoice->Append(_("auto")) );
     MouseGrabChoice->Append(_("on"));
     MouseGrabChoice->Append(_("off"));
@@ -1025,41 +1084,66 @@ launcherFrame::launcherFrame(wxWindow* parent,wxWindowID id __attribute__((unuse
     Panel1->SetSizer(FlexGridSizer1);
     FlexGridSizer1->Fit(Panel1);
     FlexGridSizer1->SetSizeHints(Panel1);
-    MenuBar1 = new wxMenuBar();
-    Menu1 = new wxMenu();
-    MenuEditConfig = new wxMenuItem(Menu1, ID_MENUITEM1, _("Edit config"), wxEmptyString, wxITEM_NORMAL);
-    Menu1->Append(MenuEditConfig);
-    MenuEditFpsConfig = new wxMenuItem(Menu1, ID_MENUITEM2, _("Edit fps config"), wxEmptyString, wxITEM_NORMAL);
-    Menu1->Append(MenuEditFpsConfig);
-    MenuItem3 = new wxMenuItem(Menu1, ID_MENUITEM8, _("Open config directory"), wxEmptyString, wxITEM_NORMAL);
-    Menu1->Append(MenuItem3);
-    MenuItem6 = new wxMenuItem(Menu1, ID_MENUITEM11, _("Open macro directory"), wxEmptyString, wxITEM_NORMAL);
-    Menu1->Append(MenuItem6);
-    MenuAutoBindControls = new wxMenuItem(Menu1, ID_MENUITEM7, _("Auto-bind and convert"), wxEmptyString, wxITEM_NORMAL);
-    Menu1->Append(MenuAutoBindControls);
-    MenuRefresh = new wxMenuItem(Menu1, ID_MENUITEM3, _("Refresh\tF5"), wxEmptyString, wxITEM_NORMAL);
-    Menu1->Append(MenuRefresh);
-    MenuItem4 = new wxMenuItem(Menu1, ID_MENUITEM9, _("Save\tCtrl-S"), wxEmptyString, wxITEM_NORMAL);
-    Menu1->Append(MenuItem4);
-    MenuItem1 = new wxMenuItem(Menu1, idMenuQuit, _("Quit\tAlt-F4"), _("Quit the application"), wxITEM_NORMAL);
-    Menu1->Append(MenuItem1);
-    MenuBar1->Append(Menu1, _("&File"));
-    Menu2 = new wxMenu();
-    MenuGetConfigs = new wxMenuItem(Menu2, ID_MENUITEM6, _("Get configs"), wxEmptyString, wxITEM_NORMAL);
-    Menu2->Append(MenuGetConfigs);
-    MenuUpdate = new wxMenuItem(Menu2, ID_MENUITEM4, _("Update"), wxEmptyString, wxITEM_NORMAL);
-    Menu2->Append(MenuUpdate);
-    MenuItem5 = new wxMenuItem(Menu2, ID_MENUITEM10, _("Update firmware"), wxEmptyString, wxITEM_NORMAL);
-    Menu2->Append(MenuItem5);
-    MenuStartupUpdates = new wxMenuItem(Menu2, ID_MENUITEM5, _("Check updates at startup"), wxEmptyString, wxITEM_CHECK);
-    Menu2->Append(MenuStartupUpdates);
-    MenuItem2 = new wxMenuItem(Menu2, idMenuAbout, _("About\tF1"), _("Show info about this application"), wxITEM_NORMAL);
-    Menu2->Append(MenuItem2);
-    MenuBar1->Append(Menu2, _("Help"));
-    SetMenuBar(MenuBar1);
-    StatusBar1 = new wxStatusBar(this, ID_STATUSBAR1, 0, _T("ID_STATUSBAR1"));
+	MenuBar1 = new wxMenuBar();
+	// ==================== FICHIER ====================
+	Menu1 = new wxMenu();
+	MenuEditConfig = new wxMenuItem(Menu1, ID_MENUITEM1,
+		_("Edit config"), wxEmptyString, wxITEM_NORMAL);
+	Menu1->Append(MenuEditConfig);
+	MenuEditFpsConfig = new wxMenuItem(Menu1, ID_MENUITEM2,
+		_("Edit fps config"), wxEmptyString, wxITEM_NORMAL);
+	Menu1->Append(MenuEditFpsConfig);
+	Menu1->AppendSeparator();
+	MenuItem3 = new wxMenuItem(Menu1, ID_MENUITEM8,
+		_("Open config directory"), wxEmptyString, wxITEM_NORMAL);
+	Menu1->Append(MenuItem3);
+	MenuItem6 = new wxMenuItem(Menu1, ID_MENUITEM11,
+		_("Open macro directory"), wxEmptyString, wxITEM_NORMAL);
+	Menu1->Append(MenuItem6);
+	Menu1->AppendSeparator();
+	MenuAutoBindControls = new wxMenuItem(Menu1, ID_MENUITEM7,
+		_("Auto-bind and convert"), wxEmptyString, wxITEM_NORMAL);
+	Menu1->Append(MenuAutoBindControls);
+	Menu1->AppendSeparator();
+	MenuRefresh = new wxMenuItem(Menu1, ID_MENUITEM3,
+		_("Refresh\tF5"), wxEmptyString, wxITEM_NORMAL);
+	Menu1->Append(MenuRefresh);
+	MenuItem4 = new wxMenuItem(Menu1, ID_MENUITEM9,
+		_("Save\tCtrl-S"), wxEmptyString, wxITEM_NORMAL);
+	Menu1->Append(MenuItem4);
+	Menu1->AppendSeparator();
+	MenuItem1 = new wxMenuItem(Menu1, idMenuQuit,
+		_("Quit\tAlt-F4"), _("Quit the application"), wxITEM_NORMAL);
+	Menu1->Append(MenuItem1);
+	MenuBar1->Append(Menu1, _("&File"));
+	wxMenu* MenuTheme = new wxMenu();
+	MenuTheme->AppendCheckItem(ID_THEME_TOGGLE, GimxTheme::TranslateUtf8("Mode sombre"));
+	MenuTheme->Check(ID_THEME_TOGGLE, GimxTheme::GetMode() == GimxTheme::Dark);
+	MenuBar1->Append(MenuTheme, GimxTheme::TranslateUtf8("Thème"));
+	// ==================== AIDE ====================
+	Menu2 = new wxMenu();
+	MenuItem5 = new wxMenuItem(Menu2, ID_MENUITEM10,
+		_("Update firmware"), wxEmptyString, wxITEM_NORMAL);
+	Menu2->Append(MenuItem5);
+	MenuGetConfigs = new wxMenuItem(Menu2, ID_MENUITEM6,
+		_("Get configs"), wxEmptyString, wxITEM_NORMAL);
+	Menu2->Append(MenuGetConfigs);
+	Menu2->AppendSeparator();
+	MenuStartupUpdates = new wxMenuItem(Menu2, ID_MENUITEM5,
+		_("Check updates at startup"), wxEmptyString, wxITEM_CHECK);
+	Menu2->Append(MenuStartupUpdates);
+	MenuUpdate = new wxMenuItem(Menu2, ID_MENUITEM4,
+		_("Update"), wxEmptyString, wxITEM_NORMAL);
+	Menu2->Append(MenuUpdate);
+	Menu2->AppendSeparator();
+	MenuItem2 = new wxMenuItem(Menu2, idMenuAbout,
+		_("About\tF1"), _("Show info about this application"), wxITEM_NORMAL);
+	Menu2->Append(MenuItem2);
+	MenuBar1->Append(Menu2, _("&Help"));
+	SetMenuBar(MenuBar1);
+    StatusBar1 = new wxStatusBar(     this,     ID_STATUSBAR1,     wxSTB_SHOW_TIPS | wxSTB_ELLIPSIZE_END,     _T("ID_STATUSBAR1"));
     int __wxStatusBarWidths_1[2] = { -1, 20 };
-    int __wxStatusBarStyles_1[2] = { wxSB_NORMAL, wxSB_NORMAL };
+    int __wxStatusBarStyles_1[2] = { wxSB_FLAT, wxSB_FLAT };
     StatusBar1->SetFieldsCount(2,__wxStatusBarWidths_1);
     StatusBar1->SetStatusStyles(2,__wxStatusBarStyles_1);
     SetStatusBar(StatusBar1);
@@ -1083,6 +1167,7 @@ launcherFrame::launcherFrame(wxWindow* parent,wxWindowID id __attribute__((unuse
     Connect(ID_MENUITEM10,wxEVT_COMMAND_MENU_SELECTED,(wxObjectEventFunction)&launcherFrame::OnMenuUpdateFirmware);
     Connect(ID_MENUITEM5,wxEVT_COMMAND_MENU_SELECTED,(wxObjectEventFunction)&launcherFrame::OnMenuStartupUpdates);
     Connect(idMenuAbout,wxEVT_COMMAND_MENU_SELECTED,(wxObjectEventFunction)&launcherFrame::OnAbout);
+    Connect(ID_THEME_TOGGLE,wxEVT_COMMAND_MENU_SELECTED,(wxObjectEventFunction)&launcherFrame::OnThemeToggle);
     //*)
 
     /*if(SingleInstanceChecker1.IsAnotherRunning())
@@ -1212,7 +1297,7 @@ launcherFrame::launcherFrame(wxWindow* parent,wxWindowID id __attribute__((unuse
 
     started = true;
 
-    if(InputChoice->IsEmpty())
+    if(InputChoice->IsListEmpty())
     {
       int answer = wxMessageBox(_("No config found! Download configs?"), _("Confirm"), wxYES_NO);
       if (answer == wxYES)
@@ -1364,6 +1449,9 @@ void launcherFrame::OnButtonStartClick(wxCommandEvent& event __attribute__((unus
     string filename;
     wxString hciIndex = wxEmptyString;
     wxString bdaddrDst = wxEmptyString;
+	// Reset log state for this launch.
+	currentLogFile = wxEmptyString;
+	openLog = false;
 
     wxString outputSelection = OutputChoice->GetStringSelection();
 
@@ -1492,38 +1580,65 @@ void launcherFrame::OnButtonStartClick(wxCommandEvent& event __attribute__((unus
     {
       command.Append(wxT(" --status"));
     }
-    else if(ProcessOutputChoice->GetStringSelection() == _("log file"))
-    {
-      command.Append(wxT(" --status --log "));
-      command.Append(wxT(LOG_FILE));
-      openLog = true;
-    }
-    else if(ProcessOutputChoice->GetStringSelection() == _("debug"))
-    {
-      wxArrayString destination;
-      destination.Add(_("log file"));
-      destination.Add(_("text"));
-      wxSingleChoiceDialog dialog(this, _("Select the destination:"), wxT(""), destination);
-      if (dialog.ShowModal() == wxID_OK)
-      {
-        wxString selection = dialog.GetStringSelection();
-        if(selection == _("log file"))
-        {
-          command.Append(wxT(" --log "));
-          command.Append(wxT(LOG_FILE));
-          openLog = true;
-        }
-      }
+	else if(ProcessOutputChoice->GetStringSelection() == _("log file"))
+	{
+		currentLogFile = BuildDebugLogFilename(
+			gimxLogDir,
+			wxArrayString()
+		);
 
-      wxArrayString values;
-      readDebugStrings(values);
-      for (size_t n = 0; n < values.GetCount(); n++)
-      {
-        command.Append(wxT(" --debug."));
-        command.Append(values[n]);
-      }
-    }
+		command.Append(wxT(" --status --log "));
+		command.Append(currentLogFile);
 
+		openLog = true;
+	}
+	else if(ProcessOutputChoice->GetStringSelection() == _("debug"))
+	{
+		bool logDestination = false;
+
+		wxArrayString destination;
+		destination.Add(_("log file"));
+		destination.Add(_("text"));
+
+		wxSingleChoiceDialog dialog(
+			this,
+			_("Select the destination:"),
+			wxT(""),
+			destination
+		);
+
+		if (dialog.ShowModal() == wxID_OK)
+		{
+			wxString selection = dialog.GetStringSelection();
+
+			if (selection == _("log file"))
+			{
+				logDestination = true;
+				openLog = true;
+			}
+		}
+
+		wxArrayString values;
+		readDebugStrings(values);
+
+		for (size_t n = 0; n < values.GetCount(); n++)
+		{
+			command.Append(wxT(" --debug."));
+			command.Append(values[n]);
+		}
+
+		// Create the log filename only after collecting debug flags.
+		if (logDestination)
+		{
+			currentLogFile = BuildDebugLogFilename(
+				gimxLogDir,
+				values
+			);
+
+			command.Append(wxT(" --log "));
+			command.Append(currentLogFile);
+		}
+	}
     if (Input->GetStringSelection() == _("Network (adapter proxy)"))
     {
       command.Append(wxT(" --proxy "));
@@ -1753,7 +1868,7 @@ void launcherFrame::OnProcessTerminated(wxProcess *process __attribute__((unused
 
     if(openLog)
     {
-      wxString logfile = gimxLogDir + wxT(LOG_FILE);
+		wxString logfile = gimxLogDir + currentLogFile;
       if (::wxFileExists(logfile))
       {
 #ifdef WIN32
@@ -1775,14 +1890,15 @@ void launcherFrame::OnProcessTerminated(wxProcess *process __attribute__((unused
       if(endTime - startTime < 5)
       {
         int answer = wxMessageBox(_("GIMX ran less than 5 seconds. Would you like to generate a log report?"), _("Confirm"), wxYES_NO);
-        if (answer == wxYES)
-        {
-          wxString logfile = gimxLogDir + wxT(LOG_FILE);
-          wxRemoveFile(logfile);
-          ProcessOutputChoice->SetSelection(ProcessOutputChoice->FindString(_("log file")));
-          wxCommandEvent event;
-          OnButtonStartClick(event);
-        }
+		if (answer == wxYES)
+		{
+			ProcessOutputChoice->SetSelection(
+				ProcessOutputChoice->FindString(_("log file"))
+			);
+
+			wxCommandEvent event;
+			OnButtonStartClick(event);
+		}
       }
     }
 
@@ -1854,7 +1970,7 @@ void launcherFrame::refresh()
     if(Output->GetStringSelection() == _("GIMX adapter"))
     {
       readSerialPorts();
-      if(OutputChoice->IsEmpty())
+      if(OutputChoice->IsListEmpty())
       {
           wxMessageBox( _("No Serial Port Detected!\n"), _("Error"), wxICON_ERROR);
       }
@@ -1862,7 +1978,7 @@ void launcherFrame::refresh()
     else if(Output->GetStringSelection() == _(GPP_NAME))
     {
       readHidPorts();
-      if(started && OutputChoice->IsEmpty())
+      if(started && OutputChoice->IsListEmpty())
       {
           wxMessageBox( _("No device detected!\n"), _("Error"), wxICON_ERROR);
       }
@@ -1896,7 +2012,7 @@ void launcherFrame::OnOutputSelect(wxCommandEvent& event __attribute__((unused))
 
       refreshGui();
 
-      if(started && OutputChoice->IsEmpty())
+      if(started && OutputChoice->IsListEmpty())
       {
           wxMessageBox( _("No device detected!\n"), _("Error"), wxICON_ERROR);
       }
@@ -1911,7 +2027,7 @@ void launcherFrame::OnOutputSelect(wxCommandEvent& event __attribute__((unused))
 
       refreshGui();
 
-      if(started && OutputChoice->IsEmpty())
+      if(started && OutputChoice->IsListEmpty())
       {
           wxMessageBox( _("No Serial Port Detected!\n"), _("Error"), wxICON_ERROR);
       }
@@ -1926,7 +2042,7 @@ void launcherFrame::OnOutputSelect(wxCommandEvent& event __attribute__((unused))
 
       refreshGui();
 
-      if(started && OutputChoice->IsEmpty())
+      if(started && OutputChoice->IsListEmpty())
       {
         int answer = wxMessageBox(_("No pairing found.\nPerform a new pairing?"), _("Confirm"), wxYES_NO);
         if (answer == wxYES)
@@ -1943,14 +2059,14 @@ void launcherFrame::OnOutputSelect(wxCommandEvent& event __attribute__((unused))
 
       readChoices(PS4_PAIRINGS, OutputChoice, OUTPUT_CHOICE_FILE);
 
-      if (!OutputChoice->IsEmpty())
+      if (!OutputChoice->IsListEmpty())
       {
         OutputNewButton->SetLabel(_("New/Repair"));
       }
 
       refreshGui();
 
-      if(started && OutputChoice->IsEmpty())
+      if(started && OutputChoice->IsListEmpty())
       {
         int answer = wxMessageBox(_("No pairing found.\nPerform a new pairing?"), _("Confirm"), wxYES_NO);
         if (answer == wxYES)
@@ -1969,7 +2085,7 @@ void launcherFrame::OnOutputSelect(wxCommandEvent& event __attribute__((unused))
 
       refreshGui();
 
-      if(started && OutputChoice->IsEmpty())
+      if(started && OutputChoice->IsListEmpty())
       {
         readIp(OutputChoice);
       }
@@ -2290,7 +2406,7 @@ void launcherFrame::OnInputSelect(wxCommandEvent& event __attribute__((unused)))
 
     refreshGui();
 
-    if(InputChoice->IsEmpty())
+    if(InputChoice->IsListEmpty())
     {
       readIp(InputChoice);
     }
@@ -2797,7 +2913,7 @@ void launcherFrame::OnMenuSave(wxCommandEvent& event __attribute__((unused)))
     saveParam(GRAB_CHOICE_FILE, MouseGrabChoice->GetStringSelection());
 }
 
-void launcherFrame::readIp(wxChoice* choices)
+void launcherFrame::readIp(GimxThemedChoice* choices)
 {
   wxTextEntryDialog dialogIp(this, _("Enter an IP address"), _("Remote address"), wxT("127.0.0.1"));
 
@@ -2854,6 +2970,8 @@ public:
 
         panel->SetSizer(sizer);
 
+        GimxTheme::Apply(this, GimxTheme::GetMode());
+
         Connect(btn1->GetId(), wxEVT_COMMAND_BUTTON_CLICKED, (wxObjectEventFunction)&CustomDialog::onButton1);
         Connect(btn2->GetId(), wxEVT_COMMAND_BUTTON_CLICKED, (wxObjectEventFunction)&CustomDialog::onButton2);
 
@@ -2885,7 +3003,7 @@ void launcherFrame::OnOutputNewButtonClick(wxCommandEvent& event __attribute__((
   }
   else if(Output->GetStringSelection() == _("Bluetooth / PS4"))
   {
-    if (!OutputChoice->IsEmpty())
+    if (!OutputChoice->IsListEmpty())
     {
       CustomDialog dialog(this, wxT(""), _("New"), _("Repair"));
       switch (dialog.ShowModal())
@@ -2916,6 +3034,11 @@ void launcherFrame::OnInputNewButtonClick(wxCommandEvent& event __attribute__((u
   readIp(InputChoice);
 
   refreshGui();
+}
+
+void launcherFrame::OnThemeToggle(wxCommandEvent& event)
+{
+    GimxTheme::SetMode(this, event.IsChecked() ? GimxTheme::Dark : GimxTheme::Light);
 }
 
 void launcherFrame::OnMenuUpdateFirmware(wxCommandEvent& event __attribute__((unused)))
@@ -3087,6 +3210,8 @@ void launcherFrame::checkFirmware()
   }
 
   int rtype = adapter_send_short_command(device, BYTE_TYPE);
+  if (rtype == 0x80) rtype = C_TYPE_G29_PC;
+  else if (rtype == 0x81) rtype = C_TYPE_T300RS_PC;
 
   if(rtype < 0 || rtype >= C_TYPE_NONE)
   {
@@ -3104,13 +3229,14 @@ void launcherFrame::checkFirmware()
     [C_TYPE_XBOX_PAD]   = "EMUXBOX.hex",
     [C_TYPE_DS4]        = "EMUPS4.hex",
     [C_TYPE_XONE_PAD]   = "EMUXONE.hex",
-    [C_TYPE_T300RS_PS4] = "", // unfinished
+    [C_TYPE_T300RS_PS4] = "EMUT300RSPS4.hex", // unfinished
     [C_TYPE_G27_PS3]    = "EMUG27.hex",
     [C_TYPE_G29_PS4]    = "EMUG29PS4.hex",
     [C_TYPE_DF_PS2]     = "EMUDF.hex",
     [C_TYPE_DFP_PS2]    = "EMUDFP.hex",
     [C_TYPE_GTF_PS2]    = "EMUGTF.hex",
     [C_TYPE_G29_PC]     = "EMUG29PC.hex",
+	[C_TYPE_T300RS_PC]  = "EMUT300RSPC.hex",
   };
 
   if (firmwares[rtype][0] == '\0')

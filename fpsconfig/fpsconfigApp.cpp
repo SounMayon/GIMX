@@ -5,10 +5,12 @@
 
 #include "wx_pch.h"
 #include "fpsconfigApp.h"
+#include <gimxtheme/gimx_theme.h>
 
 //(*AppHeaders
 #include "gimx-fpsconfig.h"
 #include <wx/image.h>
+#include <wx/icon.h>
 //*)
 
 #ifndef WIN32
@@ -30,14 +32,24 @@ bool fpsconfigApp::OnInit()
     if (!wxApp::OnInit())
         return false;
 
+    GimxTheme::LoadMode();
+
     //(*AppInitialize
     bool wxsOK = true;
     wxInitAllImageHandlers();
     if ( wxsOK )
     {
-        fpsconfigFrame* Frame = new fpsconfigFrame(file, 0, -1);
-    	Frame->Show();
-    	SetTopWindow(Frame);
+		fpsconfigFrame* Frame = new fpsconfigFrame(file, 0, -1);
+		GimxTheme::Apply(Frame, GimxTheme::GetMode());
+
+		#ifdef WIN32
+			wxIcon appIcon(wxT("A_GIMX_FPSCONFIG"), wxBITMAP_TYPE_ICO_RESOURCE);
+			if (appIcon.IsOk())
+				Frame->SetIcon(appIcon);
+		#endif
+
+        Frame->Show();
+        SetTopWindow(Frame);
     }
     //*)
     return wxsOK;

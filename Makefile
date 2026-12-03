@@ -21,20 +21,26 @@ build-launcher: build-shared
 build-fpsconfig: build-shared
 build-loader: build-shared
 
-clean: $(CLEANDIRS)
+clean: $(CLEANDIRS) clean-haptic-tests
+
+clean-haptic-tests:
+	$(MAKE) -C core/test/haptic clean
 $(CLEANDIRS): 
 	$(MAKE) -C $(@:clean-%=%) clean
 
 ifeq ($(OS),Windows_NT)
 DLLS =$(shell ntldd -R {core,config,fpsconfig,launcher,loader}/*.exe | grep -F 'C:\msys64\ucrt64\bin\' | sed "s/.*=> //g" | cut -d' ' -f 1 | sed 's/\\/\\\\/g' | xargs cygpath -u | sort | uniq)\
-	$(shell ntldd -R shared/*/*.dll | grep -F 'C:\msys64\ucrt64\bin\' | sed "s/.*=> //g" | cut -d' ' -f 1 | sed 's/\\/\\\\/g' | xargs cygpath -u | sort | uniq)
+        $(shell ntldd -R shared/*/*.dll | grep -F 'C:\msys64\ucrt64\bin\' | sed "s/.*=> //g" | cut -d' ' -f 1 | sed 's/\\/\\\\/g' | xargs cygpath -u | sort | uniq)\
+        $(shell for target in ../Dependencies/wxWidgets-3.3.4/bin/wxbase334u_gcc_custom.dll ../Dependencies/wxWidgets-3.3.4/bin/wxmsw334u_core_gcc_custom.dll /ucrt64/bin/libserialport-0.dll /ucrt64/bin/libhidapi-0.dll /ucrt64/bin/libreadline8.dll /ucrt64/bin/libftdi1.dll /ucrt64/bin/libtermcap-0.dll /ucrt64/bin/libusb-0-1-4.dll /ucrt64/bin/avrdude.exe; do ntldd -R "$$target"; done | grep -F 'C:\msys64\ucrt64\bin\' | sed "s/.*=> //g" | cut -d' ' -f 1 | sed 's/\\/\\\\/g' | xargs cygpath -u | sort | uniq)
 install: all
 	mkdir -p setup
 	for DLL in $(DLLS); \
     do \
-	  cp -u -f $$DLL setup; \
+	  cp -f $$DLL setup; \
     done
-	# DLL chargees dynamiquement par l'outil de flash
+	# Dépendances wxWidgets 3.3.4 du Launcher
+	cp -f ../Dependencies/wxWidgets-3.3.4/bin/wxbase334u_gcc_custom.dll setup
+	cp -f ../Dependencies/wxWidgets-3.3.4/bin/wxmsw334u_core_gcc_custom.dll setup
 	cp -f /ucrt64/bin/libserialport-0.dll setup
 	cp -f /ucrt64/bin/libhidapi-0.dll setup
 	cp -f /ucrt64/bin/libreadline8.dll setup
@@ -73,6 +79,7 @@ else
 	cp -f /mingw32/bin/avrdude.conf setup
 endif
 
+.PHONY: clean-haptic-tests
 .PHONY: subdirs $(DIRS)
 .PHONY: subdirs $(BUILDDIRS)
 .PHONY: subdirs $(CLEANDIRS)
@@ -89,6 +96,7 @@ $(UNINSTALLDIRS):
 
 really-clean: clean uninstall
 
+.PHONY: clean-haptic-tests
 .PHONY: subdirs $(DIRS)
 .PHONY: subdirs $(BUILDDIRS)
 .PHONY: subdirs $(INSTALLDIRS)

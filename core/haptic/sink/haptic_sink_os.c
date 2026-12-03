@@ -119,17 +119,16 @@ static void haptic_sink_os_process(struct haptic_sink_state * state, const s_hap
     }
 
     if (ret != 0) {
-#ifdef HAPTIC_STATS
-        uint64_t stat_start = (uint64_t)gtime_gettime();
-#endif
-        int set_ret = ginput_joystick_set_haptic(&event);
-#ifdef HAPTIC_STATS
-        // the call is synchronous down to SDL: its duration is the software submission time, not the reaction of the wheel
+        int collect_stats = gimx_params.debug.haptic_stats;
+        uint64_t stat_start = collect_stats ? (uint64_t)gtime_gettime() : 0;
+    int set_ret = ginput_joystick_set_haptic(&event);
+	if (collect_stats)
+    {    // the call is synchronous down to SDL: its duration is the software submission time, not the reaction of the wheel
         // GE_Event is a union: the constant force member is only read when it is the active one
-        int stat_constant = (event.type == GE_JOYCONSTANTFORCE);
+		int stat_constant = (event.type == GE_JOYCONSTANTFORCE);
         int stat_level = stat_constant ? event.jconstant.level : 0;
         HSTAT_SDL(stat_start, (uint64_t)gtime_gettime(), set_ret, stat_constant, stat_level);
-#endif
+	}
         (void)set_ret; // the return value was ignored before, it is only counted by the diagnostics
         if(gimx_params.debug.haptic) {
             dump_event(&event);

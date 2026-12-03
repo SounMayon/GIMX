@@ -10,9 +10,8 @@
  * Nothing is logged per event: intervals go into histograms, transitions into fixed-size rings, and the summary
  * is printed every few seconds and when the core is cleaned. The clock is provided by the caller (nanoseconds).
  *
- * The instrumentation is compiled in only with -DHAPTIC_STATS (make HAPTIC_STATS=1). Without it the macros below are
- * empty, haptic_stats.c is not part of the core build and the core keeps no diagnostic field. The unit tests build
- * haptic_stats.c on their own. The counters are not thread safe: they are meant for diagnostics.
+ * The instrumentation is runtime-gated by --debug.haptic_stats. The counters are not thread safe and are intended
+ * for diagnostics in the single-threaded force feedback update path.
  */
 
 #ifndef HAPTIC_STATS_H_
@@ -20,6 +19,7 @@
 
 #include <stdint.h>
 #include <stdio.h>
+#include <gimx.h>
 
 typedef enum {
     HSTAT_CORE_UPDATE,        // entry of haptic_core_update(), any caller
@@ -94,18 +94,14 @@ void haptic_stats_dump(FILE * out, int with_transitions);
 // print the summary if at least period_ns elapsed since the last report
 void haptic_stats_report_if_due(FILE * out, uint64_t now_ns, uint64_t period_ns);
 
-#ifdef HAPTIC_STATS
-#define HSTAT_EVENT(POINT, NOW) haptic_stats_event(POINT, NOW)
-#define HSTAT_LEVEL(POINT, NOW, LEVEL) haptic_stats_level(POINT, NOW, LEVEL)
-#define HSTAT_SDL(START, END, RET, CONSTANT, LEVEL) haptic_stats_sdl_call(START, END, RET, CONSTANT, LEVEL)
-#define HSTAT_REPORT(NOW) haptic_stats_report_if_due(stderr, NOW, 5000000000ULL)
-#define HSTAT_DUMP() haptic_stats_dump(stderr, 1)
-#else
-#define HSTAT_EVENT(POINT, NOW) do { } while (0)
-#define HSTAT_LEVEL(POINT, NOW, LEVEL) do { } while (0)
-#define HSTAT_SDL(START, END, RET, CONSTANT, LEVEL) do { } while (0)
-#define HSTAT_REPORT(NOW) do { } while (0)
-#define HSTAT_DUMP() do { } while (0)
-#endif
-
+#define HSTAT_EVENT(POINT, NOW) \
+  do { if (gimx_params.debug.haptic_stats) haptic_stats_event(POINT, NOW); } while (0)
+#define HSTAT_LEVEL(POINT, NOW, LEVEL) \
+  do { if (gimx_params.debug.haptic_stats) haptic_stats_level(POINT, NOW, LEVEL); } while (0)
+#define HSTAT_SDL(START, END, RET, CONSTANT, LEVEL) \
+  do { if (gimx_params.debug.haptic_stats) haptic_stats_sdl_call(START, END, RET, CONSTANT, LEVEL); } while (0)
+#define HSTAT_REPORT(NOW) \
+  do { if (gimx_params.debug.haptic_stats) haptic_stats_report_if_due(stderr, NOW, 5000000000ULL); } while (0)
+#define HSTAT_DUMP() \
+  do { if (gimx_params.debug.haptic_stats) haptic_stats_dump(stderr, 1); } while (0)
 #endif /* HAPTIC_STATS_H_ */

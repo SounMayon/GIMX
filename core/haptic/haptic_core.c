@@ -28,9 +28,7 @@ struct haptic_core {
     } sink;
     s_haptic_core_tweaks tweaks;
     s_haptic_synth synth;
-#ifdef HAPTIC_STATS
     uint8_t report_pending; // a report was processed since the last update (diagnostics)
-#endif
     GLIST_LINK(struct haptic_core);
 };
 
@@ -64,7 +62,17 @@ struct haptic_core * haptic_core_init(s_haptic_core_ids source_ids, int sink_joy
     }
 
     core->source.state = core->source.ptr->init(source_ids);
+    if (core->source.state == NULL) {
+        free(core);
+        return NULL;
+    }
+
     core->sink.state = core->sink.ptr->init(sink_joystick);
+    if (core->sink.state == NULL) {
+        core->source.ptr->clean(core->source.state);
+        free(core);
+        return NULL;
+    }
 
     haptic_synth_init(&core->synth);
 
@@ -103,11 +111,11 @@ int haptic_core_clean(struct haptic_core * core) {
 
 void haptic_core_process_report(struct haptic_core * core, size_t size, const unsigned char * data) {
 
-#ifdef HAPTIC_STATS
+	if (gimx_params.debug.haptic_stats)
     if (core != NULL) {
         core->report_pending = 1;
     }
-#endif
+
 
     if (core != NULL && core->source.ptr != NULL) {
         core->source.ptr->process(core->source.state, size, data);
@@ -124,12 +132,12 @@ void haptic_core_update(struct haptic_core * core) {
     uint64_t now = (uint64_t)gtime_gettime();
 
     HSTAT_EVENT(HSTAT_CORE_UPDATE, now);
-#ifdef HAPTIC_STATS
+	if (gimx_params.debug.haptic_stats)
     if (core->report_pending) {
         HSTAT_EVENT(HSTAT_CORE_UPDATE_REPORT, now);
         core->report_pending = 0;
     }
-#endif
+
     HSTAT_REPORT(now);
 
     s_haptic_core_data data;

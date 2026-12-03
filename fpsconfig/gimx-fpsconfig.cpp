@@ -5,6 +5,7 @@
 
 #include "wx_pch.h"
 #include "gimx-fpsconfig.h"
+#include <gimxtheme/gimx_theme.h>
 #include <wx/msgdlg.h>
 #include <gimxconfigeditor/include/ConfigurationFile.h>
 
@@ -93,6 +94,7 @@ public:
     vbox->Add(hbox, 1, wxALIGN_CENTER | wxEXPAND);
 
     SetSizer(vbox);
+    GimxTheme::Apply(this, GimxTheme::GetMode());
 
     Connect(comboBox->GetId(), wxEVT_COMMAND_TEXT_ENTER, wxCommandEventHandler( wxComboBoxDialog::OnComboBoxEnter ) );
 
@@ -169,6 +171,7 @@ const long fpsconfigFrame::idMenuQuit = wxNewId();
 const long fpsconfigFrame::ID_MENUITEM6 = wxNewId();
 const long fpsconfigFrame::ID_MENUITEM7 = wxNewId();
 const long fpsconfigFrame::ID_MENUITEM9 = wxNewId();
+const long ID_THEME_TOGGLE = wxNewId();
 const long fpsconfigFrame::idMenuAbout = wxNewId();
 const long fpsconfigFrame::ID_STATUSBAR1 = wxNewId();
 //*)
@@ -216,7 +219,7 @@ fpsconfigFrame::fpsconfigFrame(wxString file,wxWindow* parent,wxWindowID id __at
 {
     unsigned int i;
 
-    locale = new wxLocale(wxLANGUAGE_DEFAULT);
+    locale = new wxLocale(wxLANGUAGE_FRENCH);
 #ifdef WIN32
     locale->AddCatalogLookupPathPrefix(wxT("share/locale"));
 #endif
@@ -234,9 +237,7 @@ fpsconfigFrame::fpsconfigFrame(wxString file,wxWindow* parent,wxWindowID id __at
     wxMenuItem* MenuItemQuit;
 
     Create(parent, wxID_ANY, _("Gimx-fpsconfig"), wxDefaultPosition, wxDefaultSize, wxDEFAULT_FRAME_STYLE, _T("wxID_ANY"));
-    SetBackgroundColour(wxColour(255,255,255));
     Panel1 = new wxPanel(this, ID_PANEL1, wxPoint(0,0), wxSize(-1,-1), wxTAB_TRAVERSAL, _T("ID_PANEL1"));
-    Panel1->SetBackgroundColour(wxColour(255,255,255));
     stickright = new wxButton(Panel1, ID_BUTTON10, wxEmptyString, wxPoint(256,222), wxSize(50,-1), 0, wxDefaultValidator, _T("ID_BUTTON10"));
     wxFont stickrightFont(6,wxFONTFAMILY_DEFAULT,wxFONTSTYLE_NORMAL,wxFONTWEIGHT_NORMAL,false,wxEmptyString,wxFONTENCODING_DEFAULT);
     stickright->SetFont(stickrightFont);
@@ -329,11 +330,11 @@ fpsconfigFrame::fpsconfigFrame(wxString file,wxWindow* parent,wxWindowID id __at
     r3 = new wxButton(Panel1, ID_BUTTON21, wxEmptyString, wxPoint(368,222), wxSize(50,-1), 0, wxDefaultValidator, _T("ID_BUTTON21"));
     wxFont r3Font(6,wxFONTFAMILY_DEFAULT,wxFONTSTYLE_NORMAL,wxFONTWEIGHT_NORMAL,false,wxEmptyString,wxFONTENCODING_DEFAULT);
     r3->SetFont(r3Font);
-    ChoiceDeadZoneShapeHipFire = new wxChoice(Panel1, ID_CHOICE2, wxPoint(207,320), wxSize(96,27), 0, 0, 0, wxDefaultValidator, _T("ID_CHOICE2"));
+    ChoiceDeadZoneShapeHipFire = new GimxThemedChoice(Panel1, ID_CHOICE2, wxPoint(207,320), wxSize(96,27), 0, 0, 0, wxDefaultValidator, _T("ID_CHOICE2"));
     ChoiceDeadZoneShapeHipFire->SetSelection( ChoiceDeadZoneShapeHipFire->Append(_("Circle")) );
     ChoiceDeadZoneShapeHipFire->Append(_("Rectangle"));
     ChoiceDeadZoneShapeHipFire->SetToolTip(_("Dead zone shape (Hip Fire)"));
-    ChoiceDeadZoneShapeADS = new wxChoice(Panel1, ID_CHOICE1, wxPoint(207,352), wxSize(96,27), 0, 0, 0, wxDefaultValidator, _T("ID_CHOICE1"));
+    ChoiceDeadZoneShapeADS = new GimxThemedChoice(Panel1, ID_CHOICE1, wxPoint(207,352), wxSize(96,27), 0, 0, 0, wxDefaultValidator, _T("ID_CHOICE1"));
     ChoiceDeadZoneShapeADS->SetSelection( ChoiceDeadZoneShapeADS->Append(_("Circle")) );
     ChoiceDeadZoneShapeADS->Append(_("Rectangle"));
     ChoiceDeadZoneShapeADS->SetToolTip(_("Dead zone shape (ADS)"));
@@ -375,6 +376,10 @@ fpsconfigFrame::fpsconfigFrame(wxString file,wxWindow* parent,wxWindowID id __at
     MenuItemWindowEvents = new wxMenuItem(MenuAdvanced, ID_MENUITEM9, _("Window events"), wxEmptyString, wxITEM_CHECK);
     MenuAdvanced->Append(MenuItemWindowEvents);
     MenuBar1->Append(MenuAdvanced, _("Advanced"));
+    wxMenu* MenuTheme = new wxMenu();
+    MenuTheme->AppendCheckItem(ID_THEME_TOGGLE, GimxTheme::TranslateUtf8("Mode sombre"));
+    MenuTheme->Check(ID_THEME_TOGGLE, GimxTheme::GetMode() == GimxTheme::Dark);
+    MenuBar1->Append(MenuTheme, GimxTheme::TranslateUtf8("Thème"));
     MenuHelp = new wxMenu();
     MenuItemAbout = new wxMenuItem(MenuHelp, idMenuAbout, _("About\tF1"), _("Show info about this application"), wxITEM_NORMAL);
     MenuHelp->Append(MenuItemAbout);
@@ -434,12 +439,14 @@ fpsconfigFrame::fpsconfigFrame(wxString file,wxWindow* parent,wxWindowID id __at
     Connect(ID_MENUITEM7,wxEVT_COMMAND_MENU_SELECTED,(wxObjectEventFunction)&fpsconfigFrame::OnMenuAutoBindControls);
     Connect(ID_MENUITEM9,wxEVT_COMMAND_MENU_SELECTED,(wxObjectEventFunction)&fpsconfigFrame::OnMenuItemWindowEventsSelected);
     Connect(idMenuAbout,wxEVT_COMMAND_MENU_SELECTED,(wxObjectEventFunction)&fpsconfigFrame::OnAbout);
+    Connect(ID_THEME_TOGGLE,wxEVT_COMMAND_MENU_SELECTED,(wxObjectEventFunction)&fpsconfigFrame::OnThemeToggle);
     //*)
     Connect(wxEVT_CLOSE_WINDOW, wxCloseEventHandler(fpsconfigFrame::OnClose), NULL, this);
 
     wxMemoryInputStream istream(background_png, sizeof background_png);
     wxImage background_img(istream, wxBITMAP_TYPE_PNG);
     ToolBarBackground = new wxBackgroundBitmap(wxBitmap(background_img));
+    ToolBarBackground->SetDark(GimxTheme::GetMode() == GimxTheme::Dark);
     Panel1->PushEventHandler(ToolBarBackground);
 
     TextCtrlSensitivityHipFire->SetValue(wxT("1.00"));
@@ -801,6 +808,7 @@ void fpsconfigFrame::OnButtonClick(wxCommandEvent& event)
 
     if(!as)
     {
+      ((wxButton*) event.GetEventObject())->Enable(true);
       return;
     }
 
@@ -837,10 +845,21 @@ void fpsconfigFrame::OnButtonClick(wxCommandEvent& event)
   else
   {
     StatusBar1->SetStatusText(_("Press a button."));
-    evcatch->run("", "button");
+    if (!evcatch->run("", "button"))
+    {
+      StatusBar1->SetStatusText(wxEmptyString);
+      wxMessageBox(wxString::FromUTF8("Impossible de lire les périphériques d’entrée. Vérifie les permissions ou active « Événements de fenêtre » dans le menu Avancé."), wxString::FromUTF8("Erreur"), wxICON_ERROR, this);
+      ((wxButton*) event.GetEventObject())->Enable(true);
+      return;
+    }
     StatusBar1->SetStatusText(wxEmptyString);
 
     pair<Device, Event> ev = selectEvent();
+    if (ev.first.GetType().empty() || ev.second.GetId().empty())
+    {
+      ((wxButton*) event.GetEventObject())->Enable(true);
+      return;
+    }
 
     if(ev.first.GetType() == "joystick")
     {
@@ -894,6 +913,7 @@ void fpsconfigFrame::OnButtonClick(wxCommandEvent& event)
           buttons[bindex].SetLabel(l);
           wxButton tmp;
           ((wxButton*) event.GetEventObject())->SetBackgroundColour(tmp.GetBackgroundColour());
+          GimxTheme::Apply((wxButton*) event.GetEventObject(), GimxTheme::GetMode());
         }
         tt.append(" [");
         tt.append(l);
@@ -927,6 +947,7 @@ void fpsconfigFrame::OnButtonClick(wxCommandEvent& event)
             axes[aindex].SetLabel(l);
             wxButton tmp;
             ((wxButton*) event.GetEventObject())->SetBackgroundColour(tmp.GetBackgroundColour());
+            GimxTheme::Apply((wxButton*) event.GetEventObject(), GimxTheme::GetMode());
           }
           tt.append(" [");
           tt.append(l);
@@ -940,12 +961,19 @@ void fpsconfigFrame::OnButtonClick(wxCommandEvent& event)
   ((wxButton*) event.GetEventObject())->Enable(true);
 }
 
+void fpsconfigFrame::OnThemeToggle(wxCommandEvent& event)
+{
+  ToolBarBackground->SetDark(event.IsChecked());
+  GimxTheme::SetMode(this, event.IsChecked() ? GimxTheme::Dark : GimxTheme::Light);
+}
+
 void fpsconfigFrame::OnMenuNew(wxCommandEvent& event __attribute__((unused)))
 {
     checkSave();
 
     wxTopLevelWindow::SetTitle(wxT("Gimx-fpsconfig"));
     configFile = ConfigurationFile();
+    configFile.SetCheckDevices(false);
     configFile.SetDirectory(TO_STRING(default_directory));
     configFile.SetFile("");
     openedConfigFile = ConfigurationFile();
@@ -1008,6 +1036,7 @@ void fpsconfigFrame::OnMenuNew(wxCommandEvent& event __attribute__((unused)))
     TextCtrlDPI->SetToolTip(_("Enter your mouse DPI value."));
 
     MenuItemSave->Enable(false);
+    GimxTheme::Apply(this, GimxTheme::GetMode());
 }
 
 void fpsconfigFrame::OnMenuSaveAs(wxCommandEvent& event __attribute__((unused)))
@@ -1720,6 +1749,7 @@ void fpsconfigFrame::LoadConfig()
   }
 
   MenuItemSave->Enable(true);
+  GimxTheme::Apply(this, GimxTheme::GetMode());
 }
 
 void fpsconfigFrame::openConfiguration(const wxString& directory, const wxString& file)
@@ -1729,6 +1759,8 @@ void fpsconfigFrame::openConfiguration(const wxString& directory, const wxString
         return;
     }
 
+    // FPS profiles can be edited without the mapped devices attached or readable.
+    configFile.SetCheckDevices(false);
     int ret = configFile.ReadConfigFile(TO_STRING(directory), TO_STRING(file));
 
     if (ret < 0) {

@@ -25,6 +25,9 @@
 #include <gimxconfigupdater/configupdater.h>
 #include <gimxupdater/Updater.h>
 
+#include <gimxtheme/gimx_themed_choice.h>
+//#include <gimxtheme/gimx_themed_button.h>
+
 using namespace std;
 
 class DongleInfo
@@ -83,6 +86,7 @@ class launcherFrame: public wxFrame
         void OnInputNewButtonClick(wxCommandEvent& event);
         void OnMenuUpdateFirmware(wxCommandEvent& event);
         void OnMenuOpenMacroDirectory(wxCommandEvent& event);
+        void OnThemeToggle(wxCommandEvent& event);
         //*)
 
         void refresh();
@@ -97,15 +101,15 @@ class launcherFrame: public wxFrame
         void autoConfig();
         bool getConfig(const std::string& config);
 
-        int readChoices(const char* file, wxChoice* choices, const char* default_file);
-        int saveChoices(const char* file, wxChoice* choices);
+        int readChoices(const char* file, GimxThemedChoice* choices, const char* default_file);
+        int saveChoices(const char* file, GimxThemedChoice* choices);
         int saveLinkKeys(wxString dongleBdaddr, wxString ds4Bdaddr, wxString ds4LinkKey, wxString ps4Bdaddr, wxString ps4LinkKey);
         int saveParam(const char* file, wxString option);
         
-        void readIp(wxChoice* choices);
+        void readIp(GimxThemedChoice* choices);
         
         void readStartUpdates();
-        void readParam(const char* file, wxChoice* choices);
+        void readParam(const char* file, GimxThemedChoice* choices);
 
         void readPairings(vector<BluetoothPairing>& bluetoothPairings, wxString tool);
         void readDongles(vector<DongleInfo>& dongleInfos);
@@ -168,16 +172,20 @@ class launcherFrame: public wxFrame
         //*)
 
         //(*Declarations(launcherFrame)
-        wxButton* Button1;
-        wxButton* ButtonCheck;
-        wxButton* ButtonStart;
-        wxButton* OutputNewButton;
-        wxChoice* Input;
-        wxChoice* InputChoice;
-        wxChoice* MouseGrabChoice;
-        wxChoice* Output;
-        wxChoice* OutputChoice;
-        wxChoice* ProcessOutputChoice;
+		// GimxThemedButton* Button1;
+		// GimxThemedButton* ButtonCheck;
+		// GimxThemedButton* ButtonStart;
+		// GimxThemedButton* OutputNewButton;
+		wxButton* Button1;
+		wxButton* ButtonCheck;
+		wxButton* ButtonStart;
+		wxButton* OutputNewButton;
+        GimxThemedChoice* Input;
+        GimxThemedChoice* InputChoice;
+        GimxThemedChoice* MouseGrabChoice;
+        GimxThemedChoice* Output;
+        GimxThemedChoice* OutputChoice;
+        GimxThemedChoice* ProcessOutputChoice;
         wxFlexGridSizer* FlexGridSizer1;
         wxFlexGridSizer* IOSizer;
         wxFlexGridSizer* MouseSizer;
@@ -212,6 +220,7 @@ class launcherFrame: public wxFrame
         wxString userDir;
         wxString gimxConfigDir;
         wxString gimxLogDir;
+		wxString currentLogFile;
         wxString gimxMacrosDir;
         wxString launcherDir;
         wxString gimxDir;

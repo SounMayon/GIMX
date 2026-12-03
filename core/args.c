@@ -170,6 +170,7 @@ int args_read(int argc, char *argv[], s_gimx_params* params)
     {"window-events",    no_argument, &params->window_events,     1},
     {"btstack",          no_argument, &params->btstack,           1},
     {"debug.haptic",     no_argument, &params->debug.haptic,      1},
+	{"debug.haptic_stats", no_argument, &params->debug.haptic_stats, 1},
     {"debug.controller", no_argument, &params->debug.controller,  1},
     {"debug.macros",     no_argument, &params->debug.macros,      1},
     {"debug.mainloop",   no_argument, &params->debug.mainloop,    1},

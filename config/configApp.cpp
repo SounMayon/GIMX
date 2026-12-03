@@ -5,10 +5,12 @@
 
 #include "wx_pch.h"
 #include "configApp.h"
+#include <gimxtheme/gimx_theme.h>
 
 //(*AppHeaders
 #include "gimx-config.h"
 #include <wx/image.h>
+#include <wx/icon.h>
 //*)
 
 #ifndef WIN32
@@ -26,7 +28,7 @@ IMPLEMENT_APP(configApp);
 
 bool configApp::OnInit()
 {
-    wxLocale* locale = new wxLocale(wxLANGUAGE_DEFAULT);
+    wxLocale* locale = new wxLocale(wxLANGUAGE_FRENCH);
 #ifdef WIN32
     locale->AddCatalogLookupPathPrefix(wxT("share/locale"));
 #endif
@@ -36,14 +38,24 @@ bool configApp::OnInit()
     if (!wxApp::OnInit())
         return false;
 
+    GimxTheme::LoadMode();
+
     //(*AppInitialize
     bool wxsOK = true;
     wxInitAllImageHandlers();
     if ( wxsOK )
     {
-    	configFrame* Frame = new configFrame(file, 0);
-    	Frame->Show();
-    	SetTopWindow(Frame);
+		configFrame* Frame = new configFrame(file, 0);
+		GimxTheme::Apply(Frame, GimxTheme::GetMode());
+
+		#ifdef WIN32
+			wxIcon appIcon(wxT("A_GIMX_CONFIG"), wxBITMAP_TYPE_ICO_RESOURCE);
+			if (appIcon.IsOk())
+				Frame->SetIcon(appIcon);
+		#endif
+
+        Frame->Show();
+        SetTopWindow(Frame);
     }
     //*)
     return wxsOK;

@@ -14,7 +14,14 @@ endif
 all: $(BINS)
 
 clean:
-	$(RM) $(BINS) *~ *.o ../../haptic/haptic_waveform.o ../../haptic/haptic_synth.o ../../haptic/haptic_source.o ../../haptic/source/haptic_source_lg.o
+	$(RM) $(BINS) *~ *.o \
+		../../haptic/common/ff_lg.o \
+		../../haptic/haptic_tweaks.o \
+		../../haptic/haptic_stats.o \
+		../../haptic/haptic_waveform.o \
+		../../haptic/haptic_synth.o \
+		../../haptic/haptic_source.o \
+		../../haptic/source/haptic_source_lg.o
 
 ff_lg_test: $(OBJS)
 

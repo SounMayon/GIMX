@@ -58,6 +58,7 @@ typedef struct
   int curses_status; // 1 = started
   struct {
       int haptic;
+	  int haptic_stats;
       int controller;
       int macros;
       int mainloop;

@@ -5,6 +5,7 @@
 
 #include "wx_pch.h"
 #include "loaderApp.h"
+#include <gimxtheme/gimx_theme.h>
 
 //(*AppHeaders
 #include "gimx-loader.h"
@@ -19,12 +20,15 @@ bool loaderApp::OnInit()
     if (!wxApp::OnInit())
         return false;
 
+    GimxTheme::LoadMode();
+
     //(*AppInitialize
     bool wxsOK = true;
     wxInitAllImageHandlers();
     if ( wxsOK )
     {
     	loaderFrame* Frame = new loaderFrame(firmware, 0);
+	GimxTheme::Apply(Frame, GimxTheme::GetMode());
     	Frame->Show();
     	SetTopWindow(Frame);
     }

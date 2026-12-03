@@ -68,3 +68,17 @@ OS, device, refresh period; the summaries of the six trials; an excerpt of reque
 ## Computation level prediction (no hardware)
 
 `make -C core/test/haptic haptic_rate_sim && core/test/haptic/haptic_rate_sim [jitter_percent]` runs the real synthesizer with simulated ticks and a mock sink, for a square wave. It predicts what the polling period alone does, and says nothing about SDL or the scheduler. With no jitter, 100 % of the transitions of a square wave of half period >= 6 ms are delivered at a 5 ms tick, but only about 60 % at 4 ms (125 Hz) and about 20 % at 2 ms (250 Hz); at a 2 ms or 1 ms tick every transition is delivered. Compare the measured numbers with its output to separate the sampling limit from the SDL/OS limit.
+
+## Essai matériel OverSteer — Linux Mint 22.3 — 2026-12-02
+
+Journal : `G:\GIMX-Reborn\gimx_haptic_haptic_stats_2026-12-02_18-39-11_000.log` (conservé à la racine du dossier de travail).
+
+- Système : Linux Mint 22.3, noyau `7.0.0-44-generic`, x86_64.
+- Appareil : adaptateur GIMX reconnu comme `G29 PC`, firmware 8.0; volant OpenFFBoard ODrive-Wheel.
+- Paramètres visibles : `--refresh 5`, `--debug.haptic`, `--debug.haptic_stats`, `--force_updates`; essai lancé avec OverSteer.
+- Le binaire testé annonce GIMX 8.0; cette mesure ne porte donc pas sur le nouveau binaire versionné 8.1.
+- `haptic_core_update (all)`: 91 313 intervalles, moyenne 4,947 ms (202,2 Hz), médiane ≤ 5,00 ms, p95/p99 ≤ 5,20 ms, maximum 7,728 ms.
+- Les appels SDL enregistrés ont été acceptés : 754 tentatives, 754 acceptations, zéro erreur SDL. Durée moyenne de l’appel : 0,026 ms, maximum 0,095 ms.
+- Limite de cette mesure : aucune transition n’est comptabilisée comme demandée par le synthétiseur (`synth result requested: no interval recorded`, zéro changement demandé). Le journal montre des niveaux transmis, mais ne relie pas ces niveaux à une sortie calculée par `haptic_synth`.
+
+Conclusion : ce test confirme le rythme de rafraîchissement du cœur et l’absence d’erreur dans les appels SDL observés. Il ne valide pas encore la chaîne OverSteer → `haptic_source_lg` → `haptic_synth` → sink ni la force mécanique. Pour une mesure FFB exploitable, refaire l’essai sur le binaire 8.1 avec un effet constant puis une onde carrée, et confirmer que les compteurs « requested », « attempted » et « accepted » suivent les mêmes transitions.

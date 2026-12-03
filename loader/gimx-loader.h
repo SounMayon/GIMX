@@ -15,6 +15,8 @@
 #include <wx/sizer.h>
 //*)
 
+#include <gimxtheme/gimx_themed_choice.h>
+
 #include <wx/process.h>
 
 class loaderFrame: public wxFrame
@@ -32,6 +34,7 @@ class loaderFrame: public wxFrame
         void OnQuit(wxCommandEvent& event);
         void OnAbout(wxCommandEvent& event);
         void OnButtonLoadClick(wxCommandEvent& event);
+        void OnThemeToggle(wxCommandEvent& event);
         //*)
 
         //(*Identifiers(loaderFrame)
@@ -43,7 +46,7 @@ class loaderFrame: public wxFrame
 
         //(*Declarations(loaderFrame)
         wxButton* ButtonLoad;
-        wxChoice* ChoiceFirmware;
+        GimxThemedChoice* ChoiceFirmware;
         wxFlexGridSizer* FlexGridSizer1;
         wxMenu* Menu1;
         wxMenuBar* MenuBar1;
