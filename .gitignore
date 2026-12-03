@@ -67,3 +67,4 @@ Output/
 tools/
 /core/test/haptic_test
 /patches
+build.sh

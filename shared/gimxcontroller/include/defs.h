@@ -38,6 +38,7 @@ typedef enum
   C_TYPE_DFP_PS2,
   C_TYPE_GTF_PS2,
   C_TYPE_G29_PC,
+  C_TYPE_T300RS_PC,
   // <- add new types here
   C_TYPE_NONE,
   C_TYPE_MAX = C_TYPE_NONE,
