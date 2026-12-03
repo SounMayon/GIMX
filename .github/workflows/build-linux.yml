@@ -17,12 +17,12 @@ jobs:
           submodules: recursive
       - name: Install current Ubuntu development packages
         run: |
-          sudo apt-get update
-          sudo apt-get install --yes \
-            build-essential pkg-config git gettext \
-            libwxgtk3.2-dev libsdl2-dev libxml2-dev libusb-1.0-0-dev \
-            libbluetooth-dev libncurses-dev libmhash-dev \
-            libcurl4-openssl-dev libxi-dev libx11-dev xterm xdg-utils
+              sudo apt-get update
+              sudo apt-get install --yes \
+                build-essential pkg-config git gettext \
+                libwxgtk3.2-dev libgtk-3-dev libsdl2-dev libxml2-dev libusb-1.0-0-dev \
+                libbluetooth-dev libncurses-dev libmhash-dev \
+                libcurl4-openssl-dev libxi-dev libx11-dev xterm xdg-utils
       - name: Record toolchain and library versions
         run: |
           gcc --version | head -n1
@@ -34,6 +34,6 @@ jobs:
           done
           dpkg-query -W -f='${binary:Package} ${Version}\n' libbluetooth-dev libmhash-dev libxi-dev libx11-dev
       - name: Build
-        run: make -j2
+        run: make -j$(nproc)
       - name: Run haptic unit tests
         run: make -C core/test/haptic test
